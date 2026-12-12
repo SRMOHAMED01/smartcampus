@@ -1,55 +1,67 @@
-﻿# SmartCampus
+# SmartCampus · USMS
 
-TP2 — Versionnement et collaboration avec Git et GitHub
-TP4 — Conteneurisation avec Docker et Docker Compose
+Projet universitaire de réservation de salles et de consultation des tableaux de bord étudiant, professeur et administrateur. L’accueil React et l’API Java 17 sont servis par le même processus HTTP. Les tableaux de bord historiques restent en Java.
 
-## Objectif
-Utiliser Git, GitHub, Jira, Jenkins, Docker et Docker Compose pour déployer
-une API Java (HTTP) avec son service d'authentification et sa base PostgreSQL.
+## Démonstration avec Docker Compose
 
-## Ticket Jira
-- SC-11 : Implementer LoginService
-- TP4 : Chaîne DevOps complète (Jenkins → Docker → Compose)
+Depuis la racine du dépôt, avec Docker et Compose v2 récents, lancez la commande suivante.
 
-## Technologies
-- Java 17 (Maven)
-- JUnit 5
-- PostgreSQL 15 (pilote JDBC)
-- Docker / Docker Compose
-- Jenkins
-- Git / GitHub
-
-## Structure
-- `src/main/java/...` : code source (API HTTP + LoginService + UserService JDBC)
-- `src/test/java/...` : tests unitaires
-- `docs/` : documentation
-- `docker/init.sql` : initialisation de la base de données
-- `Dockerfile` : image conteneur
-- `compose.yaml` : orchestration API + PostgreSQL
-- `Jenkinsfile` : pipeline CI (build → test → docker build)
-
-## Lancer l'application
-
-```bash
-# Build the image and launch the API + PostgreSQL.
-# The Dockerfile runs the Maven build automatically.
-docker compose up -d --build
-
-# Alternatively, build and run the image directly:
-# docker build -t smartcampus:1.0 .
+```sh
+docker compose up -d --build --wait --wait-timeout 150
 ```
 
-Endpoints :
-- `GET /health` → `{"status":"UP"}`
-- `GET /login?email=...&password=...` → `{"login":true|false}`
-- `GET /` → `{"service":"SmartCampus","version":"1.0"}`
+Ouvrez [SmartCampus](http://localhost:8080/). Sur une base initialisée avec les données de démonstration, utilisez `etudiant@usms.ac.ma` et le mot de passe `Passw0rd!2026`.
 
-## Chaîne DevOps (Jenkins)
+1. Sélectionnez demain, puis filtrez les salles par capacité et par équipement.
+2. Choisissez une heure et confirmez la réservation.
+3. Dans une fenêtre privée, connectez-vous avec `prof.ahmed@usms.ac.ma` et le même mot de passe. Le créneau a disparu pour cette salle.
+4. Revenez au premier compte et annulez depuis **Mes réservations**. Actualisez le second navigateur pour retrouver le créneau.
+5. Le lien **Tableau de bord** ouvre la page du rôle connecté. **Salles** ramène au planning.
 
-1. `Checkout` — checkout SCM
-2. `Build` — `mvn -B clean package -DskipTests`
-3. `Test` — `mvn -B test`
-4. `Docker Build` — `docker build -t smartcampus:1.0 .`
-5. `archiveArtifacts` — sauvegarde `target/smartcampus.jar`
+PostgreSQL conserve ses données dans le volume `postgres_data`. Au premier démarrage, `docker/init.sql` installe le schéma universitaire et les exemples. Le service ponctuel `migrate` applique ensuite `docker/rooms.sql`, y compris sur une base SmartCampus existante. Sa sortie avec le code 0 est normale. Pour arrêter sans supprimer les données, utilisez `docker compose down`.
 
-Diagnostiquer les erreurs : `docker compose logs -f`
+## Architecture et règles
+
+- **React et Vite** dans `frontend/` gèrent la connexion, les filtres, la confirmation et les réservations personnelles.
+- **Java 17, HttpServer et JDBC** dans `src/main/java/ma/ensa/smartcampus/` gèrent les sessions, les rôles et les requêtes. Le paquet `rooms` sépare le contrat HTTP, les règles horaires et les accès SQL.
+- **PostgreSQL** impose deux contraintes uniques pour un même jour et une même heure. Une salle ne peut recevoir qu’une réservation et un utilisateur ne peut occuper qu’une salle.
+- Les six espaces d’étude sont distincts des salles de cours. Les trois rôles peuvent réserver pour leur propre compte, de 8 h à 18 h par tranches d’une heure, aujourd’hui et les six jours suivants, selon l’heure de Casablanca. Seul le propriétaire peut annuler avant le début du créneau.
+
+| Requête | Résultat |
+| --- | --- |
+| `POST /login` | Formulaire URL-encodé avec email et password. Avec l’en-tête `X-SmartCampus: 1`, renvoie 204 et un cookie de session, 401 ou 503. |
+| `GET /api/v1/rooms` | Horloge du campus, profil, catalogue et créneaux occupés. Seul le propriétaire voit son identifiant de réservation. |
+| `POST /api/v1/bookings` | JSON avec room (entier), day (AAAA-MM-JJ) et hour (entier). Renvoie 201, 400 ou 409 en cas de conflit. |
+| `DELETE /api/v1/bookings/{id}` | Annulation, 200 ou 404. |
+| `GET /logout` | Invalidation de la session et redirection vers la connexion historique. |
+| `GET /health` et `GET /ready` | Processus actif et accès aux tables de réservation, respectivement. |
+
+Les écritures sur les réservations exigent le cookie de session et l’en-tête `X-SmartCampus: 1`. L’interface relit les disponibilités chaque minute. Le serveur tranche les conflits au moment de l’écriture.
+
+## Développement et tests
+
+Prérequis locaux pour la compilation complète — JDK 17 ou 21, Maven 3.9, Node 22.12+ et PostgreSQL. Les commandes suivantes utilisent Compose uniquement pour préparer PostgreSQL sur le port 5432.
+
+```sh
+docker compose up -d --wait postgres
+docker compose run --rm migrate
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run build
+mvn clean verify
+java -jar target/smartcampus.jar
+```
+
+Sans Compose, créez une base vide et appliquez dans l’ordre `docker/init.sql` puis `docker/rooms.sql` avec psql. Renseignez ensemble `DB_URL` (URL JDBC), `DB_USER` et `DB_PASSWORD` dans l’environnement Java. Par défaut, Java utilise la base locale smartcampus et les valeurs de démonstration. Si 5432 est déjà occupé par votre installation, utilisez directement celle-ci ou adaptez le port publié et l’URL JDBC.
+
+Pour le rechargement à chaud, gardez Java sur 8080 et lancez `npm --prefix frontend run dev` dans un autre terminal. Vite relaie les requêtes vers Java. Sans compilation React, le JAR seul redirige vers la connexion historique.
+
+Sur une **base de démonstration isolée** et avec le JAR complet lancé, exécutez `node tests/rooms.mjs`. Ce test crée puis annule une réservation pour demain à 10 h et vérifie le comportement de deux utilisateurs concurrents. Le serveur cible par défaut est http://127.0.0.1:8080 et peut être changé avec `TEST_URL`.
+
+## Livraison
+
+Le Dockerfile exécute les tests React et Java et embarque le bundle web et le pilote JDBC dans un JAR. Jenkins construit une image par numéro de build, déploie avec Compose, vérifie l’accueil et la disponibilité de la base, puis archive le JAR de l’image.
+
+Le [guide Kubernetes et Terraform](k8s/README.md) décrit les deux méthodes de déploiement sur un cluster existant.
+
+**Limites de la démonstration** — les comptes fournis utilisent encore des mots de passe en clair. Gardez cette installation sur un environnement de test isolé. Les sessions expirent après quatre heures et disparaissent au redémarrage du serveur. Avant toute exposition publique, migrez les mots de passe vers des empreintes adaptées, retirez les comptes de démonstration et activez HTTPS avec `COOKIE_SECURE=true`.
