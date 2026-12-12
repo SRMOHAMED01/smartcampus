@@ -1,45 +1,29 @@
 # syntax=docker/dockerfile:1
-# Build : docker build --build-arg VERSION=1.0 -t smartcampus:1.0 .
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm test && npm run build
+
 FROM maven:3.9-eclipse-temurin-17 AS build
-
 WORKDIR /build
-
 COPY pom.xml .
 RUN mvn -B dependency:go-offline
-
 COPY src ./src
-RUN mvn -B clean package -DskipTests
+COPY --from=web /web/dist ./frontend/dist
+RUN mvn -B verify
 
-FROM eclipse-temurin:17-jre-alpine AS base
+FROM eclipse-temurin:17-jre-alpine
 ARG VERSION=1.0
-
+LABEL org.opencontainers.image.title="SmartCampus" org.opencontainers.image.version="${VERSION}"
 WORKDIR /app
-
-# Métadonnées OCI
-LABEL org.opencontainers.image.title="SmartCampus API"
-LABEL org.opencontainers.image.description="API HTTP Java 17 - authentification + PostgreSQL"
-LABEL org.opencontainers.image.version="${VERSION}"
-LABEL org.opencontainers.image.source="https://github.com/SRMOHAMED01/smartcampus"
-LABEL org.opencontainers.image.created="1970-01-01T00:00:00Z"
-
-# Création d'un utilisateur non root pour la sécurité
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-
-# JAR produit par Maven dans l'étape de build
+RUN addgroup -S appgroup && adduser -S -u 10001 appuser -G appgroup
 COPY --from=build /build/target/smartcampus.jar /app/smartcampus.jar
-
-# Données nécessaires à l'application
-VOLUME ["/app/data"]
-RUN mkdir -p /app/data && chown appuser:appgroup /app/data
-
-ENV JAVA_OPTS="-Xms128m -Xmx256m"
+ENV JAVA_OPTS="-Xms64m -Xmx256m"
 ENV PORT=8080
-
 EXPOSE 8080
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["sh", "-c", "wget -qO- http://localhost:${PORT}/health || exit 1"]
-
-USER appuser:appgroup
-
+HEALTHCHECK --interval=30s --timeout=8s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:${PORT}/ready || exit 1
+USER 10001
 ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} -jar /app/smartcampus.jar ${PORT}"]
