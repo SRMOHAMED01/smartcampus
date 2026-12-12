@@ -80,7 +80,7 @@ public class ProfesseurDashboardHandler implements HttpHandler {
         <div class="user-info">
             <span class="user-badge">Prof. """).append(HtmlUtil.esc(user.getNomComplet())).append("""
 </span>
-            <a href="/logout" class="logout">Déconnexion</a>
+            <a href="/" class="logout">Salles</a> <a href="/logout" class="logout">Déconnexion</a>
         </div>
     </div>
     

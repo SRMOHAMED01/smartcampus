@@ -9,3 +9,10 @@ target/
 .env.*
 !.env.example
 SmartCampus.iml
+
+frontend/node_modules/
+frontend/dist/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
