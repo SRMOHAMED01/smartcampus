@@ -83,7 +83,7 @@ public class EtudiantDashboardHandler implements HttpHandler {
         <div class="user-info">
             <span class="user-badge">👨‍🎓 """).append(HtmlUtil.esc(user.getNomComplet())).append(" | ").append(HtmlUtil.esc(user.getFiliere())).append(" - ").append(HtmlUtil.esc(user.getGroupe())).append("""
 </span>
-            <a href="/" class="logout">Campus</a> <a href="/#notes" class="logout">Notes et absences</a> <a href="/logout" class="logout">Déconnexion</a>
+            <a href="/campus" class="logout">Campus</a> <a href="/notes" class="logout">Notes et absences</a> <a href="/logout" class="logout">Déconnexion</a>
         </div>
     </div>
     

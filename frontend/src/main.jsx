@@ -20,6 +20,7 @@ import Grades from './Grades'
 import Campus from './Campus'
 import { calendar, available, future } from './planning'
 import './style.css'
+import { routes, resolvePage } from './routes'
 
 const headers = { 'X-SmartCampus': '1' }
 const roles = { ETUDIANT: 'etudiant', PROFESSEUR: 'professeur', ADMINISTRATEUR: 'admin' }
@@ -240,11 +241,20 @@ function Planner({ data, refresh }) {
   const [equipment, setEquipment] = useState('')
   const teacher = data.role === 'PROFESSEUR'
   const academic = teacher || data.role === 'ETUDIANT'
-  const [page, setPage] = useState(() => {
-    if (location.hash === '#notes' && academic) return 'grades'
-    if (location.hash === '#absences' && teacher) return 'attendance'
-    return 'week'
-  })
+  const [page, setPage] = useState(() => resolvePage(location, data.role))
+  useEffect(() => {
+    function sync() {
+      setPage(resolvePage(location, data.role))
+      select(null)
+      notify('')
+    }
+    window.addEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [data.role])
   const timetable = page === 'week' || page === 'attendance'
   const title = {week:'Emploi du temps', attendance:'Absences', grades:'Notes et absences'}[page] || 'Salles d’étude'
   const [selection, select] = useState(null)
@@ -269,7 +279,7 @@ function Planner({ data, refresh }) {
   }
   function tab(value) {
     setPage(value)
-    history.replaceState(null, '', value === 'grades' ? '#notes' : value === 'attendance' ? '#absences' : location.pathname)
+    if (location.pathname !== routes[value] || location.hash) history.pushState(null, '', routes[value])
     notify('')
     refresh()
   }
