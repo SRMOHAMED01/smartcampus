@@ -1,0 +1,27 @@
+package ma.ensa.smartcampus.rooms;
+
+import org.junit.jupiter.api.Test;
+import java.time.LocalDateTime;
+import static org.junit.jupiter.api.Assertions.*;
+
+class BookingWindowTest {
+    private final BookingWindow window = new BookingWindow(LocalDateTime.of(2026, 12, 31, 10, 0));
+
+    @Test void onlyFutureStartsAreAllowed() {
+        assertFalse(window.allows(window.today().minusDays(1), 16));
+        assertFalse(window.allows(window.today(), 10));
+        assertTrue(window.allows(window.today(), 11));
+    }
+
+    @Test void includesTodayAndSixMoreDays() {
+        assertTrue(window.allows(window.today().plusDays(6), 17));
+        assertFalse(window.allows(window.today().plusDays(7), 8));
+    }
+
+    @Test void respectsOpeningAndClosingTimes() {
+        var tomorrow = window.today().plusDays(1);
+        assertFalse(window.allows(tomorrow, 7));
+        assertTrue(window.allows(tomorrow, 8));
+        assertFalse(window.allows(tomorrow, 18));
+    }
+}

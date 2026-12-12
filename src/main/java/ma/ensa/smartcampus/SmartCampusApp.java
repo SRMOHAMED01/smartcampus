@@ -36,20 +36,24 @@ public class SmartCampusApp {
             sendJson(exchange, json);
         });
 
-        server.createContext("/", exchange -> {
-            String json = "{\"service\":\"SmartCampus\",\"version\":\"2.0\",\"roles\":[\"ETUDIANT\",\"PROFESSEUR\",\"ADMINISTRATEUR\"]}";
-            sendJson(exchange, json);
+        server.createContext("/ready", exchange -> {
+            try (var db = ma.ensa.smartcampus.util.DBUtil.getConnection();
+                 var ps = db.prepareStatement("SELECT 1 FROM study_rooms, room_bookings LIMIT 0")) {
+                ps.execute();
+                exchange.sendResponseHeaders(200, -1);
+            } catch (java.sql.SQLException e) {
+                exchange.sendResponseHeaders(503, -1);
+            } finally {
+                exchange.close();
+            }
         });
+        server.createContext("/api/v1/", new ma.ensa.smartcampus.rooms.RoomHandler());
+        server.createContext("/", new WebHandler());
 
         server.start();
         System.out.println("✅ SmartCampus API démarrée avec succès!");
         System.out.println("🌐 Accès: http://localhost:" + port);
         System.out.println("🔐 Connexion: http://localhost:" + port + "/login");
-        System.out.println();
-        System.out.println("Comptes de test:");
-        System.out.println("  👨‍🎓 Étudiant:      etudiant@usms.ac.ma / Passw0rd!2026");
-        System.out.println("  👨‍🏫 Professeur:    prof.ahmed@usms.ac.ma / Passw0rd!2026");
-        System.out.println("  👑 Administrateur: admin@usms.ac.ma / Passw0rd!2026");
         System.out.println();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("\nArrêt de SmartCampus...");
