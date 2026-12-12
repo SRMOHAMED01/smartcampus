@@ -488,3 +488,26 @@ nav,.school,.weekbar,.lesson label {display:flex;flex-wrap:wrap;align-items:cent
 summary {cursor:pointer}
 .week {padding-bottom:48px}
 @media(max-width:760px){.lesson{grid-template-columns:1fr;gap:8px}.weekbar h2{width:100%}nav{gap:4px 12px}}
+
+.grades { padding-bottom: 48px }
+.grades select { width: auto; max-width: 100% }
+.gradeRow, .gradeRow fieldset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.gradeRow {
+  width: 100%;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  line-height: 1.6;
+}
+.gradeRow fieldset { border: 0; padding: 0; min-width: 0; align-items: end }
+.gradeRow label { display: grid; margin: 0; gap: 4px }
+.gradeRow input { width: 88px; padding: 10px }
+.gradeRow small { width: 100%; color: var(--purple) }

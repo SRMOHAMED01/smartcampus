@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import Grades from './Grades'
 import Campus from './Campus'
 import { calendar, available, future } from './planning'
 import './style.css'
@@ -142,7 +143,7 @@ function Confirm({ selection, close, submit }) {
   )
 }
 
-function Week({role, now}) {
+function Week({role, now, attendance}) {
   const [offset, setOffset] = useState(0)
   function move(next) {
     if (next !== offset) {
@@ -158,7 +159,6 @@ function Week({role, now}) {
   useEffect(() => {
     if (pending.current) return
     let active = true
-    pending.current = true
     setBusy(true)
     fail('')
     fetch('/api/v1/week/' + offset).then(res => {
@@ -207,8 +207,8 @@ function Week({role, now}) {
         <div><strong>{r.intitule} · {r.type_seance}</strong><br/>{r.filiere} {r.groupe} · {r.prof || 'Enseignant à préciser'}</div>
         <strong>{r.salle}</strong>
         {role==='ETUDIANT' && <span className="mark">{r.status || (r.started?'Appel en attente':'À venir')}</span>}
-        {role==='PROFESSEUR' && <details>
-          <summary>Feuille d’appel · {group.filter(x=>x.status==='Absent').length} absence(s)</summary>
+        {role==='PROFESSEUR' && <details open={attendance}>
+          <summary>Gérer les absences · {group.filter(x=>x.status==='Absent').length} absence(s)</summary>
           {!r.started && <p>Saisie disponible au début de la séance.</p>}
           {!r.student ? <p>Aucun étudiant inscrit.</p> : group.map(x=><label key={x.student}>
             {x.name} · {x.classe} · n° {x.student}
@@ -238,7 +238,15 @@ function Planner({ data, refresh }) {
     : dates[Number(now.slice(11, 13)) >= data.close - 1 ? 1 : 0]
   const [capacity, setCapacity] = useState(1)
   const [equipment, setEquipment] = useState('')
-  const [personal, setPersonal] = useState(null)
+  const teacher = data.role === 'PROFESSEUR'
+  const academic = teacher || data.role === 'ETUDIANT'
+  const [page, setPage] = useState(() => {
+    if (location.hash === '#notes' && academic) return 'grades'
+    if (location.hash === '#absences' && teacher) return 'attendance'
+    return 'week'
+  })
+  const timetable = page === 'week' || page === 'attendance'
+  const title = {week:'Emploi du temps', attendance:'Absences', grades:'Notes et absences'}[page] || 'Salles d’étude'
   const [selection, select] = useState(null)
   const [message, notify] = useState('')
   const mine = slots.filter((s) => s.bookingId && future(now, s.day, s.hour))
@@ -260,7 +268,8 @@ function Planner({ data, refresh }) {
     await refresh()
   }
   function tab(value) {
-    setPersonal(value)
+    setPage(value)
+    history.replaceState(null, '', value === 'grades' ? '#notes' : value === 'attendance' ? '#absences' : location.pathname)
     notify('')
     refresh()
   }
@@ -283,20 +292,26 @@ function Planner({ data, refresh }) {
           <span className="eyebrow">
             <BookOpen /> ENSA Khouribga
           </span>
-          <h1>{personal === null ? "Emploi du temps" : "Salles d’étude"}</h1>
-          <p>{personal === null ? 'Planning de démonstration' : 'Créneaux de 1 h · 8 h à 18 h'} · Heure de Casablanca</p>
+          <h1>{title}</h1>
+          <p>{page === 'grades' ? 'Résultats sur 20 · Démonstration' : timetable ? 'Planning de démonstration' : 'Créneaux de 1 h · 8 h à 18 h'} · Heure de Casablanca</p>
           <Campus />
         </section>
         <nav>
-          <button aria-pressed={personal === null} onClick={()=>tab(null)}><BookOpen/> Emploi du temps</button>
-          <button aria-pressed={personal === false} onClick={() => tab(false)}>
+          <button aria-pressed={page === 'week'} onClick={()=>tab('week')}><BookOpen/> Emploi du temps</button>
+          {teacher && <button aria-pressed={page === 'attendance'} onClick={() => tab('attendance')}>
+            <Users /> Absences
+          </button>}
+          {academic && <button aria-pressed={page === 'grades'} onClick={() => tab('grades')}>
+            <GraduationCap /> {teacher ? 'Gérer les notes' : 'Mes notes et absences'}
+          </button>}
+          <button aria-pressed={page === 'rooms'} onClick={() => tab('rooms')}>
             <DoorOpen /> Salles
           </button>
-          <button aria-pressed={personal === true} onClick={() => tab(true)}>
+          <button aria-pressed={page === 'mine'} onClick={() => tab('mine')}>
             <CalendarCheck /> Mes réservations <b>{mine.length}</b>
           </button>
         </nav>
-        {personal === null && <div className="school">
+        {page === 'week' && <div className="school">
           <a href={school}>ENSA Khouribga</a>
           <a href={school+'emplois-du-temps/'}>Horaires officiels</a>
           <a href={school+'cycle-ingenieur/'}>Cycle ingénieur · GE, GI, GPEE, GRT, IID</a>
@@ -311,7 +326,8 @@ function Planner({ data, refresh }) {
             </button>
           </div>
         )}
-        {personal === null ? <Week role={data.role} now={now.slice(0,16)}/> : personal ? (
+        {page === 'grades' ? <Grades teacher={teacher} /> : timetable ?
+          <Week role={data.role} attendance={page === 'attendance'} now={now.slice(0,16)}/> : page === 'mine' ? (
           <section className="grid">
             {!mine.length && <p>Aucune réservation à venir.</p>}
             {mine.map((slot) => {
