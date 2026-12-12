@@ -1,11 +1,21 @@
-package ma.ensa.smartcampus.rooms;
+package ma.ensa.smartcampus.controllers;
+
+import ma.ensa.smartcampus.rooms.BookingWindow;
 
 import ma.ensa.smartcampus.util.DBUtil;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
-final class Academics {
+public final class AttendanceController extends AcademicController {
+    @Override String endpoint() { return "/api/v1/attendance"; }
+
+    @Override Object read(int user, String path) throws SQLException {
+        if (!path.matches("/api/v1/week/-?[0-9]{1,2}")) return null;
+        int offset = Integer.parseInt(path.substring(path.lastIndexOf('/') + 1));
+        return week(user, BookingWindow.current().today().plusWeeks(offset));
+    }
+
     record Mark(int session, int student, String date, String status) {}
 
     private static final String SESSIONS = """
@@ -55,7 +65,8 @@ final class Academics {
         return rows;
     }
 
-    static boolean save(int teacher, Mark mark) throws SQLException {
+    @Override boolean save(int teacher, String body) throws SQLException {
+        Mark mark = parse(body, Mark.class);
         if (mark == null || mark.date == null || mark.status == null ||
                 !Set.of("Présent","Absent","Justifié").contains(mark.status)) return false;
         String sql = """

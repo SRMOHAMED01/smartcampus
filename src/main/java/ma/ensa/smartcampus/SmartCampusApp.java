@@ -47,6 +47,10 @@ public class SmartCampusApp {
                 exchange.close();
             }
         });
+        var attendance = new ma.ensa.smartcampus.controllers.AttendanceController();
+        server.createContext("/api/v1/week/", attendance);
+        server.createContext("/api/v1/attendance", attendance);
+        server.createContext("/api/v1/grades", new ma.ensa.smartcampus.controllers.GradeController());
         server.createContext("/api/v1/", new ma.ensa.smartcampus.rooms.RoomHandler());
         server.createContext("/", new WebHandler());
 
