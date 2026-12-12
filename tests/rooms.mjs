@@ -28,6 +28,11 @@ assert.equal((await request('/ready')).status, 200)
 const page = await (await request('/')).text()
 const script = page.match(/src="(\/assets\/[^"]+\.js)"/)
 assert.ok(script)
+for (const path of ['/campus', '/connexion', '/emploi-du-temps', '/notes', '/absences', '/salles', '/reservations']) {
+  assert.equal(await (await request(path)).text(), page, path)
+}
+assert.equal((await request('/favicon.svg')).status, 200)
+assert.equal((await request('/unknown-route')).status, 404)
 assert.equal((await request(script[1])).status, 200)
 assert.equal((await request('/api/v1/rooms')).status, 401)
 const student = await login('etudiant@usms.ac.ma')
