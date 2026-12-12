@@ -53,6 +53,21 @@ async function update(cookie, grades) {
     method: 'POST', headers: { ...headers, cookie }, body: JSON.stringify(grades),
   })).status
 }
+// Fatima shares the programme and group but is not enrolled in Programmation Web.
+const peerId = (await week(peer))[0].student
+const web = (await week(other)).find(row => row.intitule === 'Programmation Web')
+assert.ok(web)
+assert.ok(!(await week(peer)).some(row => row.id === web.id))
+assert.ok(!(await week(other)).some(row => row.id === web.id && row.student === peerId))
+const webGrade = (await grades(other)).find(row => row.title === web.intitule).grades
+assert.ok(!(await grades(peer)).some(row => row.grades.course === webGrade.course))
+assert.equal(await update(other, { ...webGrade, student: peerId }), 400)
+const denied = await request('/api/v1/attendance', {
+  method: 'POST', headers: { ...headers, cookie: other },
+  body: JSON.stringify({ session: web.id, student: peerId, date: web.date, status: 'Absent' }),
+})
+assert.equal(denied.status, 400)
+
 const rows = await grades(teacher)
 const original = rows.find(row => row.grades.student === session.student && row.title === session.intitule).grades
 const next = { ...original, cc: 0, tp: 20, exam: 12.75, result: 13 }

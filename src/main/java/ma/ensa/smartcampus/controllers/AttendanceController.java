@@ -24,7 +24,9 @@ public final class AttendanceController extends AcademicController {
                 ARRAY['LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'], e.jour::text) AS dow) weekday
             """;
     private static final String ROSTER = """
-            users s ON s.role='ETUDIANT' AND s.filiere=c.filiere
+            users s ON s.role='ETUDIANT' AND EXISTS (
+                SELECT 1 FROM inscriptions i WHERE i.etudiant_id=s.id AND i.cours_id=c.id
+            )
                 AND (e.groupe IS NULL OR s.groupe=e.groupe)
             """;
 

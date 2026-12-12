@@ -108,9 +108,10 @@ public class EtudiantDashboardHandler implements HttpHandler {
             String sql = "SELECT e.jour, e.heure_debut, e.heure_fin, e.salle, e.type_seance, c.intitule, c.code " +
                          "FROM emploi_du_temps e JOIN cours c ON e.cours_id = c.id " +
                          "JOIN inscriptions i ON i.cours_id = c.id " +
-                         "WHERE i.etudiant_id = ? ORDER BY CASE e.jour WHEN 'LUNDI' THEN 1 WHEN 'MARDI' THEN 2 WHEN 'MERCREDI' THEN 3 WHEN 'JEUDI' THEN 4 WHEN 'VENDREDI' THEN 5 WHEN 'SAMEDI' THEN 6 END, e.heure_debut";
+                         "WHERE i.etudiant_id = ? AND (e.groupe IS NULL OR e.groupe = ?) ORDER BY CASE e.jour WHEN 'LUNDI' THEN 1 WHEN 'MARDI' THEN 2 WHEN 'MERCREDI' THEN 3 WHEN 'JEUDI' THEN 4 WHEN 'VENDREDI' THEN 5 WHEN 'SAMEDI' THEN 6 END, e.heure_debut";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, user.getId());
+            ps.setString(2, user.getGroupe());
             ResultSet rs = ps.executeQuery();
             boolean hasEdt = false;
             while (rs.next()) {
@@ -143,9 +144,9 @@ public class EtudiantDashboardHandler implements HttpHandler {
         try (Connection conn = DBUtil.getConnection()) {
             String sql = "SELECT ex.date_examen, ex.heure_debut, ex.heure_fin, ex.salle, ex.type_examen, c.intitule, c.code " +
                          "FROM examens ex JOIN cours c ON ex.cours_id = c.id " +
-                         "WHERE ex.filiere = ? AND (ex.groupe = ? OR ex.groupe IS NULL) ORDER BY ex.date_examen, ex.heure_debut";
+                         "JOIN inscriptions i ON i.cours_id=ex.cours_id WHERE i.etudiant_id = ? AND (ex.groupe = ? OR ex.groupe IS NULL) ORDER BY ex.date_examen, ex.heure_debut";
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, user.getFiliere());
+            ps.setInt(1, user.getId());
             ps.setString(2, user.getGroupe());
             ResultSet rs = ps.executeQuery();
             boolean hasExam = false;

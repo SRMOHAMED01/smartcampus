@@ -11,7 +11,9 @@ public final class GradeController extends AcademicController {
     record Entry(String title, String name, String groupe, Grades grades, int absent, int justified) {}
 
     private static final String ROSTER = """
-            FROM cours c JOIN users s ON s.role='ETUDIANT' AND s.filiere=c.filiere
+            FROM cours c JOIN users s ON s.role='ETUDIANT' AND EXISTS (
+                SELECT 1 FROM inscriptions i WHERE i.etudiant_id=s.id AND i.cours_id=c.id
+            )
             JOIN users viewer ON viewer.id=?
             """;
     private static final String ENROLLED = """
