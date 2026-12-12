@@ -1,5 +1,9 @@
 # SmartCampus · ENSA Khouribga
 
+La page publique `/` présente l’école et les formations. L’annuaire consultable provient des 65 fiches publiques de l’ENSAK relevées le 12 décembre 2026. Le fichier `frontend/src/faculty.json` est un instantané sans synchronisation automatique. Les fiches ne créent aucun compte utilisateur.
+
+Accédez à l’espace personnel via `/campus`. Les liens directs `/emploi-du-temps`, `/notes`, `/absences`, `/salles` et `/reservations` fonctionnent après connexion selon le rôle.
+
 Le portail React et Java 17 réunit emploi du temps, appel, réservations et tableaux de bord. Les séances de démonstration se répètent chaque semaine, sans calendrier de vacances. Les comptes et affectations sont fictifs. Consultez les [horaires officiels](http://ensak.usms.ac.ma/ensak/emplois-du-temps/), le [cycle ingénieur](http://ensak.usms.ac.ma/ensak/cycle-ingenieur/) et l’[annuaire](http://ensak.usms.ac.ma/ensak/professeurs-ensak-2/).
 
 Après application de docker/rooms.sql, GET /api/v1/week/0 affiche la semaine courante. Utilisez -1 pour la précédente. La table inscriptions détermine les étudiants inscrits à chaque cours. Une séance sans groupe (NULL) concerne tous les inscrits du cours. Une séance avec groupe est réservée aux inscrits de ce groupe. Les professeurs ouvrent la feuille d’appel de leurs séances commencées et chaque sélection est enregistrée immédiatement via POST /api/v1/attendance. Les étudiants voient uniquement leur statut. Les administrateurs consultent le planning général.
