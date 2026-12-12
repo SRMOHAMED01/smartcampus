@@ -25,4 +25,12 @@ CREATE TABLE IF NOT EXISTS room_bookings (
     UNIQUE (room_id, day, start_hour),
     UNIQUE (user_id, day, start_hour)
 );
+ALTER TABLE emploi_du_temps ADD COLUMN IF NOT EXISTS groupe varchar(50);
+CREATE TABLE IF NOT EXISTS attendance (
+    session_id integer REFERENCES emploi_du_temps ON DELETE CASCADE,
+    student_id integer REFERENCES users ON DELETE CASCADE,
+    held_on date NOT NULL,
+    status text NOT NULL CHECK(status IN ('Présent','Absent','Justifié')),
+    PRIMARY KEY(session_id, student_id, held_on)
+);
 COMMIT;
