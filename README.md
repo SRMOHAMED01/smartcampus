@@ -1,6 +1,10 @@
-# SmartCampus · USMS
+# SmartCampus · ENSA Khouribga
 
-Projet universitaire de réservation de salles et de consultation des tableaux de bord étudiant, professeur et administrateur. L’accueil React et l’API Java 17 sont servis par le même processus HTTP. Les tableaux de bord historiques restent en Java.
+Le portail React et Java 17 réunit emploi du temps, appel, réservations et tableaux de bord. Les séances de démonstration se répètent chaque semaine, sans calendrier de vacances. Les comptes et affectations sont fictifs. Consultez les [horaires officiels](http://ensak.usms.ac.ma/ensak/emplois-du-temps/), le [cycle ingénieur](http://ensak.usms.ac.ma/ensak/cycle-ingenieur/) et l’[annuaire](http://ensak.usms.ac.ma/ensak/professeurs-ensak-2/).
+
+Après application de docker/rooms.sql, GET /api/v1/week/0 affiche la semaine courante. Utilisez -1 pour la précédente. La filière du cours et le groupe facultatif de la séance déterminent les inscriptions. Un groupe vide (NULL) concerne toute la filière, toutes années confondues. Les professeurs ouvrent la feuille d’appel de leurs séances commencées et chaque sélection est enregistrée immédiatement via POST /api/v1/attendance. Les étudiants voient uniquement leur statut. Les administrateurs consultent le planning général.
+
+Sur une base de démonstration isolée, lancez `node tests/attendance.mjs` pour vérifier les droits et les corrections. Le test modifie la présence d’un compte fictif la semaine précédente.
 
 ## Démonstration avec Docker Compose
 
