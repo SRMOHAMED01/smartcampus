@@ -12,6 +12,13 @@ CREATE TABLE IF NOT EXISTS users (
     groupe VARCHAR(50)
 );
 
+-- Upgrade an existing database created before the role and profile columns were added.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS nom VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS prenom VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS filiere VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS groupe VARCHAR(50);
+
 -- Cours
 CREATE TABLE IF NOT EXISTS cours (
     id SERIAL PRIMARY KEY,
@@ -99,7 +106,13 @@ INSERT INTO users (email, password, role, nom, prenom, filiere, groupe) VALUES
 ('etudiant@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Tazi', 'Youssef', 'Génie Informatique', 'GI3-A'),
 ('fatima@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Chakir', 'Fatima', 'Génie Informatique', 'GI3-A'),
 ('omar@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Idrissi', 'Omar', 'Réseaux & Télécom', 'RT3-B')
-ON CONFLICT (email) DO NOTHING;
+ON CONFLICT (email) DO UPDATE SET
+    password = EXCLUDED.password,
+    role = EXCLUDED.role,
+    nom = EXCLUDED.nom,
+    prenom = EXCLUDED.prenom,
+    filiere = EXCLUDED.filiere,
+    groupe = EXCLUDED.groupe;
 
 -- Cours
 INSERT INTO cours (intitule, code, filiere, semestre, prof_id) VALUES

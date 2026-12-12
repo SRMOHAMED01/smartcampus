@@ -40,7 +40,7 @@ Les écritures sur les réservations exigent le cookie de session et l’en-têt
 
 ## Développement et tests
 
-Prérequis locaux pour la compilation complète — JDK 17 ou 21, Maven 3.9, Node 22.12+ et PostgreSQL. Les commandes suivantes utilisent Compose uniquement pour préparer PostgreSQL sur le port 5432.
+Prérequis locaux pour la compilation complète — JDK 17 ou 21, Maven 3.9, Node 22.12+ et PostgreSQL. Les commandes suivantes utilisent Compose uniquement pour préparer PostgreSQL sur le port hôte 5433.
 
 ```sh
 docker compose up -d --wait postgres

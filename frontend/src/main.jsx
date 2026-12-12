@@ -334,6 +334,14 @@ function App() {
       const res = await fetch('/api/v1/rooms')
       if (!res.ok && res.status !== 401) throw new Error()
       const next = res.ok ? await res.json() : null
+      if (
+        next &&
+        (!next.schedule ||
+          !Array.isArray(next.schedule.rooms) ||
+          !Array.isArray(next.schedule.slots))
+      ) {
+        throw new Error()
+      }
       if (id === request.current) {
         setFailed(false)
         setData(next)
