@@ -10,7 +10,7 @@ import java.sql.SQLException;
 
 public class AuthService {
     
-    public User authenticate(String email, String password) {
+    public User authenticate(String email, String password) throws SQLException {
         if (email == null || password == null || !email.endsWith("@usms.ac.ma")) {
             return null;
         }
@@ -33,19 +33,6 @@ public class AuthService {
                     );
                     return user;
                 }
-            }
-            return null;
-        } catch (SQLException e) {
-            System.err.println("Erreur DB: " + e.getMessage());
-            // Fallback pour compatibilité
-            if ("etudiant@usms.ac.ma".equals(email) && "Passw0rd!2026".equals(password)) {
-                return new User(1, email, "ETUDIANT", "Tazi", "Youssef", "Génie Informatique", "GI3-A");
-            }
-            if ("prof.ahmed@usms.ac.ma".equals(email) && "Passw0rd!2026".equals(password)) {
-                return new User(2, email, "PROFESSEUR", "El Amrani", "Ahmed", null, null);
-            }
-            if ("admin@usms.ac.ma".equals(email) && "Passw0rd!2026".equals(password)) {
-                return new User(3, email, "ADMINISTRATEUR", "Benali", "Karim", null, null);
             }
             return null;
         }

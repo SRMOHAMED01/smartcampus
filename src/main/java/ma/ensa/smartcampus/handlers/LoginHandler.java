@@ -30,10 +30,29 @@ public class LoginHandler implements HttpHandler {
             String email = getParam(body, "email");
             String password = getParam(body, "password");
             
-            User user = authService.authenticate(email, password);
+            boolean api = "1".equals(exchange.getRequestHeaders().getFirst("X-SmartCampus"));
+            User user;
+            try {
+                user = authService.authenticate(email, password);
+            } catch (java.sql.SQLException e) {
+                exchange.sendResponseHeaders(503, -1);
+                exchange.close();
+                return;
+            }
+            if (api && user == null) {
+                exchange.sendResponseHeaders(401, -1);
+                exchange.close();
+                return;
+            }
             if (user != null) {
                 String sessionId = SessionManager.createSession(user);
-                exchange.getResponseHeaders().add("Set-Cookie", "SESSIONID=" + sessionId + "; Path=/; HttpOnly");
+                exchange.getResponseHeaders().add("Set-Cookie", "SESSIONID=" + sessionId + "; Path=/; HttpOnly; SameSite=Lax"
+                        + ("true".equals(System.getenv("COOKIE_SECURE")) ? "; Secure" : ""));
+                if (api) {
+                    exchange.sendResponseHeaders(204, -1);
+                    exchange.close();
+                    return;
+                }
                 
                 // Rediriger vers le dashboard selon le rôle
                 String redirect = switch (user.getRole()) {

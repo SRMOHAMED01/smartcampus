@@ -1,36 +1,42 @@
 package ma.ensa.smartcampus.util;
 
 import ma.ensa.smartcampus.model.User;
-import java.util.HashMap;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SessionManager {
-    private static final Map<String, User> sessions = new HashMap<>();
-    
+    private record Session(User user, Instant expires) {}
+    private static final Map<String, Session> sessions = new ConcurrentHashMap<>();
+
     public static String createSession(User user) {
-        String sessionId = UUID.randomUUID().toString();
-        sessions.put(sessionId, user);
-        return sessionId;
+        var now = Instant.now();
+        sessions.values().removeIf(s -> !now.isBefore(s.expires()));
+        String id = UUID.randomUUID().toString();
+        sessions.put(id, new Session(user, now.plus(Duration.ofHours(4))));
+        return id;
     }
-    
-    public static User getUser(String sessionId) {
-        if (sessionId == null) return null;
-        return sessions.get(sessionId);
+
+    public static User getUser(String id) {
+        if (id == null) return null;
+        Session session = sessions.get(id);
+        if (session == null) return null;
+        if (Instant.now().isBefore(session.expires())) return session.user();
+        sessions.remove(id, session);
+        return null;
     }
-    
-    public static void invalidateSession(String sessionId) {
-        if (sessionId != null) sessions.remove(sessionId);
+
+    public static void invalidateSession(String id) {
+        if (id != null) sessions.remove(id);
     }
-    
-    public static String getSessionIdFromCookie(String cookieHeader) {
-        if (cookieHeader == null) return null;
-        String[] cookies = cookieHeader.split(";");
-        for (String cookie : cookies) {
+
+    public static String getSessionIdFromCookie(String cookies) {
+        if (cookies == null) return null;
+        for (String cookie : cookies.split(";")) {
             String[] parts = cookie.trim().split("=", 2);
-            if (parts.length == 2 && parts[0].equals("SESSIONID")) {
-                return parts[1];
-            }
+            if (parts.length == 2 && parts[0].equals("SESSIONID")) return parts[1];
         }
         return null;
     }
