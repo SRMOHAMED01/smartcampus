@@ -1,0 +1,40 @@
+.university .schoolBar, .university .shortcuts, .directoryFields {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 22px 0;
+}
+.schoolBar .brand { margin-right: auto }
+.university .primary { width: auto; padding: 12px 20px; border-radius: 12px }
+.university .welcome {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: end;
+  background: linear-gradient(110deg,#f0edff,#d5ccff);
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--ink);
+}
+.welcome > div { padding: clamp(24px,4vw,60px) }
+.university .welcome .campus { position: static; width: 100%; height: auto; display: block }
+.university h1 { margin: 18px 0 28px; font-size: clamp(2rem,3.6vw,3.65rem) }
+.university a:not(.primary) { justify-content: flex-start; color: var(--ink) }
+.university a:hover { text-decoration: underline }
+.university .shortcuts { justify-content: space-between; padding: 26px 2% }
+.university section, .university footer { padding: 40px 0; border-top: 1px solid var(--line) }
+.university h2 { margin: 8px 0 16px; font-size: 2rem }
+.programs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 14px; margin: 24px 0 }
+.programs > div { padding: 22px; background: white; border: 1px solid var(--line); border-radius: 16px }
+.programs strong { color: var(--purple); font-size: 1.6rem }
+.programs h3 { margin: 14px 0; font-size: 1.1rem }
+.directoryFields > * { flex: 1 1 260px; min-width: 0; margin: 0; padding: 14px; background: white }
+.university ul { padding: 0; max-height: 350px; overflow: auto; background: white; border-radius: 14px }
+.university li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 15px 20px; border-bottom: 1px solid var(--line) }
+.university footer > * { margin: 10px 0 }
+@media(max-width:760px) {
+  .university .welcome { grid-template-columns: 1fr }
+  .university .schoolBar { gap: 12px; font-size: 14px }
+  .schoolBar .brand { width: 100% }
+  .university .welcome .campus { width: 80%; margin-left: auto }
+}

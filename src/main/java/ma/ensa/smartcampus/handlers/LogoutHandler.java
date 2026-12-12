@@ -12,7 +12,7 @@ public class LogoutHandler implements HttpHandler {
         String sessionId = SessionManager.getSessionIdFromCookie(exchange.getRequestHeaders().getFirst("Cookie"));
         SessionManager.invalidateSession(sessionId);
         exchange.getResponseHeaders().add("Set-Cookie", "SESSIONID=; Path=/; Max-Age=0");
-        exchange.getResponseHeaders().add("Location", "/login");
+        exchange.getResponseHeaders().add("Location", "/");
         exchange.sendResponseHeaders(302, -1);
         exchange.close();
     }

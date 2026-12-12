@@ -20,6 +20,7 @@ import Grades from './Grades'
 import Campus from './Campus'
 import { calendar, available, future } from './planning'
 import './style.css'
+import University from './University'
 import { routes, resolvePage } from './routes'
 
 const headers = { 'X-SmartCampus': '1' }
@@ -59,7 +60,7 @@ function Login({ refresh }) {
   return (
     <main className="login">
       <aside>
-        {brand}
+        <a href="/">{brand}</a>
         <h1>
           ENSA
           <br />
@@ -287,7 +288,7 @@ function Planner({ data, refresh }) {
     <>
       <header>
         <div className="wrap bar">
-          {brand}
+          <a href="/" aria-label="Accueil ENSAK">{brand}</a>
           <a href={'/dashboard/' + roles[data.role]}>
             <LayoutDashboard /> Tableau de bord
           </a>
@@ -488,4 +489,6 @@ function App() {
   return data ? <Planner key={data.role + data.name} data={data} refresh={refresh} /> : <Login refresh={refresh} />
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+const publicPage = ['/', '/index.html'].includes(location.pathname) &&
+  !['#notes', '#absences'].includes(location.hash)
+createRoot(document.getElementById('root')).render(publicPage ? <University /> : <App />)
