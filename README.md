@@ -4,6 +4,10 @@ Le portail React et Java 17 réunit emploi du temps, appel, réservations et tab
 
 Après application de docker/rooms.sql, GET /api/v1/week/0 affiche la semaine courante. Utilisez -1 pour la précédente. La filière du cours et le groupe facultatif de la séance déterminent les inscriptions. Un groupe vide (NULL) concerne toute la filière, toutes années confondues. Les professeurs ouvrent la feuille d’appel de leurs séances commencées et chaque sélection est enregistrée immédiatement via POST /api/v1/attendance. Les étudiants voient uniquement leur statut. Les administrateurs consultent le planning général.
 
+Dans **Gérer les notes**, le professeur sélectionne un cours, saisit CC, TP, examen et finale sur 20, puis enregistre chaque étudiant. La finale est saisie manuellement. **Absences** ouvre les feuilles d’appel par semaine. **Mes notes et absences** présente à l’étudiant ses notes et les absences cumulées par cours, sans filtre de semestre.
+
+Les contrôleurs Java dans `controllers/` exposent GET et POST `/api/v1/grades` (champs course, student, cc, tp, exam, result), GET `/api/v1/week/{offset}` et POST `/api/v1/attendance`. Les écritures nécessitent une session professeur et l’en-tête `X-SmartCampus: 1`.
+
 Sur une base de démonstration isolée, lancez `node tests/attendance.mjs` pour vérifier les droits et les corrections. Le test modifie la présence d’un compte fictif la semaine précédente.
 
 ## Démonstration avec Docker Compose
