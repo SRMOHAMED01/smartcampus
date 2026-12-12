@@ -475,3 +475,16 @@ article > .eyebrow + h3 {
     padding: 17px;
   }
 }
+
+nav,.school,.weekbar,.lesson label {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.school {font-size:14px;margin-bottom:26px}
+.school a, .week button, summary,.mark {color:var(--purple);font-weight:600}
+.school a:hover {text-decoration:underline}
+.weekbar h2 {margin-right:auto;font-size:22px}
+.lesson {display:grid;grid-template-columns: 160px 1fr auto auto;gap:16px;align-items:center;padding:22px;margin:14px 0;background:white;border:1px solid var(--line);border-left:5px solid var(--purple);border-radius:14px;line-height:1.65}
+.lesson details {grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.lesson label {justify-content:space-between;margin-top:10px}
+.lesson select {width:auto}
+summary {cursor:pointer}
+.week {padding-bottom:48px}
+@media(max-width:760px){.lesson{grid-template-columns:1fr;gap:8px}.weekbar h2{width:100%}nav{gap:4px 12px}}

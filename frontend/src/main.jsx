@@ -59,18 +59,18 @@ function Login({ refresh }) {
       <aside>
         {brand}
         <h1>
-          Un espace pour
+          ENSA
           <br />
-          vos idées.
+          Khouribga
         </h1>
         <Campus />
       </aside>
       <form onSubmit={login}>
         <span className="eyebrow">
-          <DoorOpen /> Salles d’étude
+          <GraduationCap /> Université Sultan Moulay Slimane
         </span>
         <h2>Bienvenue</h2>
-        <p>Connectez-vous avec votre compte universitaire pour réserver une salle.</p>
+        <p>Connectez-vous avec votre compte universitaire pour consulter votre emploi du temps, suivre les absences et réserver une salle.</p>
         <label>
           Adresse universitaire
           <input
@@ -142,6 +142,89 @@ function Confirm({ selection, close, submit }) {
   )
 }
 
+function Week({role, now}) {
+  const [offset, setOffset] = useState(0)
+  function move(next) {
+    if (next !== offset) {
+      setRows([])
+      setOffset(next)
+    }
+  }
+  const [rows, setRows] = useState([])
+  const [busy, setBusy] = useState(true)
+  const [error, fail] = useState('')
+  const [revision, reload] = useState(0)
+  const pending = useRef(false)
+  useEffect(() => {
+    if (pending.current) return
+    let active = true
+    pending.current = true
+    setBusy(true)
+    fail('')
+    fetch('/api/v1/week/' + offset).then(res => {
+      if (!res.ok) throw new Error()
+      return res.json()
+    }).then(data => { if (active) setRows(data) })
+      .catch(() => { if (active) { setRows([]); fail('Emploi du temps indisponible.') } })
+      .finally(() => { if (active) setBusy(false) })
+    return () => { active = false }
+  }, [offset, revision, now])
+  async function mark(row, status) {
+    pending.current = true
+    setBusy(true)
+    fail('')
+    try {
+      const res = await fetch('/api/v1/attendance', {
+        method:'POST', headers:{...headers,'Content-Type':'application/json'},
+        body:JSON.stringify({session:row.id, student:row.student,date:row.date,status})
+      })
+      if (!res.ok) throw new Error()
+      setRows(list => list.map(item => item === row ? {...item,status} : item))
+    } catch {
+      fail('Enregistrement impossible. Vérifiez la feuille d’appel.')
+    } finally { pending.current = false; setBusy(false) }
+  }
+  const sessions = new Map()
+  for (const row of rows) {
+    if (!sessions.has(row.id)) sessions.set(row.id, [])
+    sessions.get(row.id).push(row)
+  }
+  const monday = new Date(now.slice(0,10)+'T12:00:00Z')
+  monday.setUTCDate(monday.getUTCDate()+offset*7-(monday.getUTCDay()+6)%7)
+  return <section className="week">
+    <div className="weekbar">
+      <h2>Semaine du {dateLabel(monday.toISOString().slice(0,10),{dateStyle:'long'})}</h2>
+      <button disabled={busy || offset <= -52} onClick={()=>move(offset-1)}>← Précédente</button>
+      <button disabled={busy} onClick={()=>move(0)}>Cette semaine</button>
+      <button disabled={busy || offset >= 52} onClick={()=>move(offset+1)}>Suivante →</button>
+    </div>
+    {error && <p role="alert">{error} <button onClick={()=>reload(revision+1)}>Réessayer</button></p>}
+    {!rows.length && !error && <p>{busy?'Chargement…':'Aucune séance pour ce profil.'}</p>}
+    {[...sessions.values()].map(group=>{
+      const r=group[0]
+      return <div className="lesson" key={r.id}>
+        <div><strong>{dateLabel(r.date,{weekday:'long',day:'numeric',month:'short'})}</strong><br/>{r.debut} – {r.fin}</div>
+        <div><strong>{r.intitule} · {r.type_seance}</strong><br/>{r.filiere} {r.groupe} · {r.prof || 'Enseignant à préciser'}</div>
+        <strong>{r.salle}</strong>
+        {role==='ETUDIANT' && <span className="mark">{r.status || (r.started?'Appel en attente':'À venir')}</span>}
+        {role==='PROFESSEUR' && <details>
+          <summary>Feuille d’appel · {group.filter(x=>x.status==='Absent').length} absence(s)</summary>
+          {!r.started && <p>Saisie disponible au début de la séance.</p>}
+          {!r.student ? <p>Aucun étudiant inscrit.</p> : group.map(x=><label key={x.student}>
+            {x.name} · {x.classe} · n° {x.student}
+            <select disabled={busy || !r.started} value={x.status || ''} onChange={e=>mark(x,e.target.value)}>
+              <option disabled value="">Non renseigné</option>
+              <option>Présent</option><option>Absent</option><option>Justifié</option>
+            </select>
+          </label>)}
+        </details>}
+      </div>
+    })}
+  </section>
+}
+
+const school = 'http://ensak.usms.ac.ma/ensak/'
+
 function Planner({ data, refresh }) {
   const {
     now,
@@ -155,7 +238,7 @@ function Planner({ data, refresh }) {
     : dates[Number(now.slice(11, 13)) >= data.close - 1 ? 1 : 0]
   const [capacity, setCapacity] = useState(1)
   const [equipment, setEquipment] = useState('')
-  const [personal, setPersonal] = useState(false)
+  const [personal, setPersonal] = useState(null)
   const [selection, select] = useState(null)
   const [message, notify] = useState('')
   const mine = slots.filter((s) => s.bookingId && future(now, s.day, s.hour))
@@ -198,20 +281,28 @@ function Planner({ data, refresh }) {
       <main className="wrap">
         <section className="hero">
           <span className="eyebrow">
-            <BookOpen /> Campus USMS
+            <BookOpen /> ENSA Khouribga
           </span>
-          <h1>Salles d’étude</h1>
-          <p>Créneaux de 1 h · 8 h à 18 h · Heure de Casablanca</p>
+          <h1>{personal === null ? "Emploi du temps" : "Salles d’étude"}</h1>
+          <p>{personal === null ? 'Planning de démonstration' : 'Créneaux de 1 h · 8 h à 18 h'} · Heure de Casablanca</p>
           <Campus />
         </section>
         <nav>
-          <button aria-pressed={!personal} onClick={() => tab(false)}>
-            <DoorOpen /> Explorer
+          <button aria-pressed={personal === null} onClick={()=>tab(null)}><BookOpen/> Emploi du temps</button>
+          <button aria-pressed={personal === false} onClick={() => tab(false)}>
+            <DoorOpen /> Salles
           </button>
-          <button aria-pressed={personal} onClick={() => tab(true)}>
+          <button aria-pressed={personal === true} onClick={() => tab(true)}>
             <CalendarCheck /> Mes réservations <b>{mine.length}</b>
           </button>
         </nav>
+        {personal === null && <div className="school">
+          <a href={school}>ENSA Khouribga</a>
+          <a href={school+'emplois-du-temps/'}>Horaires officiels</a>
+          <a href={school+'cycle-ingenieur/'}>Cycle ingénieur · GE, GI, GPEE, GRT, IID</a>
+          <a href={school+'professeurs-ensak-2/'}>Annuaire des professeurs</a>
+          <a href="mailto:contact.ensak@usms.ma">contact.ensak@usms.ma</a>
+        </div>}
         {message && (
           <div role="status">
             {message}
@@ -220,7 +311,7 @@ function Planner({ data, refresh }) {
             </button>
           </div>
         )}
-        {personal ? (
+        {personal === null ? <Week role={data.role} now={now.slice(0,16)}/> : personal ? (
           <section className="grid">
             {!mine.length && <p>Aucune réservation à venir.</p>}
             {mine.map((slot) => {
@@ -368,7 +459,7 @@ function App() {
       </main>
     )
   if (data === undefined) return <p role="status">Chargement…</p>
-  return data ? <Planner data={data} refresh={refresh} /> : <Login refresh={refresh} />
+  return data ? <Planner key={data.role + data.name} data={data} refresh={refresh} /> : <Login refresh={refresh} />
 }
 
 createRoot(document.getElementById('root')).render(<App />)
