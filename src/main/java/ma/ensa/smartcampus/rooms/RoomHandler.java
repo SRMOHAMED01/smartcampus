@@ -38,7 +38,10 @@ public final class RoomHandler implements HttpHandler {
             String method = exchange.getRequestMethod();
             var window = BookingWindow.current();
             try {
-                if (method.equals("GET") && path.equals("/api/v1/rooms")) {
+                if (method.equals("GET") && path.matches("/api/v1/week/-?[0-9]{1,2}")) {
+                    int offset = Integer.parseInt(path.substring(path.lastIndexOf('/') + 1));
+                    reply(exchange, 200, Academics.week(user.getId(), window.today().plusWeeks(offset)));
+                } else if (method.equals("GET") && path.equals("/api/v1/rooms")) {
                     reply(exchange, 200, Map.of(
                             "name", user.getNomComplet(), "role", user.getRole(),
                             "now", window.now().toString(), "days", BookingWindow.DAYS,
@@ -46,6 +49,13 @@ public final class RoomHandler implements HttpHandler {
                             "schedule", repository.schedule(user.getId(), window)));
                 } else if (!"1".equals(headers.getFirst("X-SmartCampus"))) {
                     reply(exchange, 403, "Requête refusée.");
+                } else if (method.equals("POST") && path.equals("/api/v1/attendance")) {
+                    var body = exchange.getRequestBody().readNBytes(1025);
+                    var mark = body.length > 1024 ? null :
+                            JSON.fromJson(new String(body, StandardCharsets.UTF_8), Academics.Mark.class);
+                    if (!user.getRole().equals("PROFESSEUR")) reply(exchange, 403, "Accès refusé.");
+                    else if (Academics.save(user.getId(), mark)) reply(exchange, 200, "Appel enregistré.");
+                    else reply(exchange, 400, "Séance, étudiant ou statut invalide.");
                 } else if (method.equals("POST") && path.equals("/api/v1/bookings")) {
                     reserve(exchange, user.getId(), window);
                 } else if (method.equals("DELETE") && path.matches("/api/v1/bookings/[1-9][0-9]*")) {
@@ -59,7 +69,7 @@ public final class RoomHandler implements HttpHandler {
                 reply(exchange, 400, "Données invalides.");
             } catch (SQLException e) {
                 System.err.println("Rooms SQLState: " + e.getSQLState());
-                reply(exchange, 503, "Service de réservation indisponible.");
+                reply(exchange, 503, "Service indisponible.");
             }
         }
     }
