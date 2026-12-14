@@ -100,19 +100,13 @@ CREATE TABLE IF NOT EXISTS inscriptions (
 
 -- Utilisateurs
 INSERT INTO users (email, password, role, nom, prenom, filiere, groupe) VALUES
-('admin@usms.ac.ma', 'Passw0rd!2026', 'ADMINISTRATEUR', 'Benali', 'Karim', NULL, NULL),
-('prof.ahmed@usms.ac.ma', 'Passw0rd!2026', 'PROFESSEUR', 'El Amrani', 'Ahmed', NULL, NULL),
-('prof.sara@usms.ac.ma', 'Passw0rd!2026', 'PROFESSEUR', 'Bennis', 'Sara', NULL, NULL),
-('etudiant@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Tazi', 'Youssef', 'Génie Informatique', 'GI3-A'),
-('fatima@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Chakir', 'Fatima', 'Génie Informatique', 'GI3-A'),
-('omar@usms.ac.ma', 'Passw0rd!2026', 'ETUDIANT', 'Idrissi', 'Omar', 'Réseaux & Télécom', 'RT3-B')
-ON CONFLICT (email) DO UPDATE SET
-    password = EXCLUDED.password,
-    role = EXCLUDED.role,
-    nom = EXCLUDED.nom,
-    prenom = EXCLUDED.prenom,
-    filiere = EXCLUDED.filiere,
-    groupe = EXCLUDED.groupe;
+('admin@usms.ac.ma', '$2a$11$lUVEIJ.DRQ5itiU4UuJx1.ODRvLYSxA90zH1qT8M2tBsMbQVC1FTK', 'ADMINISTRATEUR', 'Benali', 'Karim', NULL, NULL),
+('prof.ahmed@usms.ac.ma', '$2a$11$9mMoS9dzY0yovCxjbdHtLO.EThbXKFGnoNZaFcv9iRhHEG/3mN22m', 'PROFESSEUR', 'El Amrani', 'Ahmed', NULL, NULL),
+('prof.sara@usms.ac.ma', '$2a$11$aDPH4Fv7Jx6nqrtSD//7T.OU0e44W6Mpiaj.AfFa7dJUaXy9wUbu.', 'PROFESSEUR', 'Bennis', 'Sara', NULL, NULL),
+('etudiant@usms.ac.ma', '$2a$11$ikJ57/R.Yp5XWtWhJsc7Heb/SUdT/M9DgpK0Z.PFm1gldPXWolNi6', 'ETUDIANT', 'Tazi', 'Youssef', 'Génie Informatique', 'GI3-A'),
+('fatima@usms.ac.ma', '$2a$11$TZA2u06VflgUKhA5xtfVle1lC3/OPwnWk1gqg1Rrlzi.4KfdLeDBC', 'ETUDIANT', 'Chakir', 'Fatima', 'Génie Informatique', 'GI3-A'),
+('omar@usms.ac.ma', '$2a$11$mnhAA6jpilpOEzuzCUecluf5k4cUc2KBudI4CTV3jYQNveMixd52S', 'ETUDIANT', 'Idrissi', 'Omar', 'Réseaux & Télécom', 'RT3-B')
+ON CONFLICT (email) DO NOTHING;
 
 -- Cours
 INSERT INTO cours (intitule, code, filiere, semestre, prof_id) VALUES

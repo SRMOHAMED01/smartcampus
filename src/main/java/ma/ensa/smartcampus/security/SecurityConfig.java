@@ -1,0 +1,70 @@
+package ma.ensa.smartcampus.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import ma.ensa.smartcampus.dto.ApiError;
+import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+import java.io.IOException;
+
+@Configuration
+@RequiredArgsConstructor
+public class SecurityConfig {
+    private final ObjectMapper mapper;
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(11);
+    }
+
+    @Bean
+    SecurityFilterChain security(HttpSecurity http) throws Exception {
+        return http
+                .requestCache(cache -> cache.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/v1/csrf").permitAll()
+                        .requestMatchers("/dashboard/admin").hasRole("ADMINISTRATEUR")
+                        .requestMatchers("/dashboard/etudiant").hasRole("ETUDIANT")
+                        .requestMatchers("/dashboard/professeur").hasRole("PROFESSEUR")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades")
+                            .hasRole("PROFESSEUR")
+                        .requestMatchers("/api/v1/grades").hasAnyRole("ETUDIANT", "PROFESSEUR")
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll())
+                .formLogin(login -> login.loginPage("/login").loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .successHandler((req, res, auth) -> res.setStatus(204))
+                        .failureHandler((req, res, ex) -> {
+                            if (ex instanceof AuthenticationServiceException) {
+                                error(res, 503, "Service indisponible.");
+                            } else {
+                                error(res, 401, "Adresse universitaire ou mot de passe incorrect.");
+                            }
+                        }))
+                .logout(logout -> logout.logoutUrl("/logout")
+                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(204)))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint((req, res, ex) -> {
+                            if (req.getServletPath().startsWith("/dashboard/")) res.sendRedirect("/login");
+                            else error(res, 401, "Connexion requise.");
+                        })
+                        .accessDeniedHandler((req, res, ex) -> {
+                            if (req.getServletPath().startsWith("/dashboard/")) res.sendRedirect("/login");
+                            else error(res, 403, "Accès refusé.");
+                        }))
+                .build();
+    }
+
+    private void error(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        mapper.writeValue(response.getOutputStream(), new ApiError(status, message));
+    }
+}
