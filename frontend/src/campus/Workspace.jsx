@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import Brand from '../shared/Brand'
 import Feedback from '../shared/Feedback'
-import { sessionExpired, sessionPath } from '../shared/api'
+import { request, sessionExpired, sessionPath } from '../shared/api'
 import { useResource } from '../shared/useResource'
 import { dateLabel, initials, roles } from '../shared/format'
 import { routes, resolvePage } from '../routes'
@@ -37,6 +37,16 @@ function navigationFor(role) {
 }
 
 function Portal({ user, page, navigate }) {
+  const [logoutError, setLogoutError] = useState('')
+  async function logout() {
+    try {
+      await request('/logout', { method: 'POST' })
+      location.replace('/')
+    } catch (error) {
+      setLogoutError(error.message)
+    }
+  }
+
   const navigation = navigationFor(user.role)
   const title = navigation.find(([key]) => key === page)[2]
   const showRooms = page === 'mine' || page === 'rooms'
@@ -65,12 +75,13 @@ function Portal({ user, page, navigate }) {
               <small>{roles[user.role]}</small>
             </div>
           </div>
-          <a href="/logout" className="icon-button" aria-label="Déconnexion" title="Déconnexion">
+          <button onClick={logout} className="icon-button" aria-label="Déconnexion" title="Déconnexion">
             <LogOut />
-          </a>
+          </button>
         </div>
       </header>
       <main className="wrap">
+        {logoutError && <p role="alert">{logoutError}</p>}
         <div className="page-title">
           <div>
             <span className="kicker">Espace {roles[user.role]}</span>

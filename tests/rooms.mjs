@@ -72,7 +72,7 @@ assert.equal(
   (await list(owner)).schedule.slots.some((s) => s.bookingId === id),
   false,
 )
-await request('/logout', { headers: { cookie: owner }, redirect: 'manual' })
+assert.equal((await request('/logout', { method: 'POST', headers: { cookie: owner } })).status, 204)
 assert.equal((await request('/api/v1/rooms', { headers: { cookie: owner } })).status, 401)
 console.log(
   'OK: bundled UI, readiness, login, validation, concurrent reservations, privacy, cancellation and logout',
