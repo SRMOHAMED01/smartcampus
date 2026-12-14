@@ -16,3 +16,13 @@ frontend/dist/
 *.tfstate*
 *.tfvars
 *.tfplan
+
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
