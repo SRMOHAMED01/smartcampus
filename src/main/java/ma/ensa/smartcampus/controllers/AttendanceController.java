@@ -1,93 +1,44 @@
 package ma.ensa.smartcampus.controllers;
 
-import ma.ensa.smartcampus.rooms.BookingWindow;
+import com.sun.net.httpserver.HttpExchange;
+import ma.ensa.smartcampus.academics.AttendanceRepository;
+import ma.ensa.smartcampus.academics.AttendanceRepository.Mark;
+import ma.ensa.smartcampus.http.Http;
+import ma.ensa.smartcampus.http.HttpError;
+import ma.ensa.smartcampus.http.Router;
+import ma.ensa.smartcampus.util.CampusTime;
 
-import ma.ensa.smartcampus.util.DBUtil;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Set;
 
-public final class AttendanceController extends AcademicController {
-    @Override String endpoint() { return "/api/v1/attendance"; }
-
-    @Override Object read(int user, String path) throws SQLException {
-        if (!path.matches("/api/v1/week/-?[0-9]{1,2}")) return null;
-        int offset = Integer.parseInt(path.substring(path.lastIndexOf('/') + 1));
-        return week(user, BookingWindow.current().today().plusWeeks(offset));
+public final class AttendanceController {
+    public void registerRoutes(Router router) {
+        router.route("/api/v1/week/-?[0-9]{1,2}", "GET", this::week);
+        router.post("/api/v1/attendance", this::mark);
     }
 
-    record Mark(int session, int student, String date, String status) {}
+    private final AttendanceRepository repository = new AttendanceRepository();
 
-    private static final String SESSIONS = """
-            FROM emploi_du_temps e JOIN cours c ON c.id=e.cours_id
-            CROSS JOIN LATERAL (SELECT array_position(
-                ARRAY['LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'], e.jour::text) AS dow) weekday
-            """;
-    private static final String ROSTER = """
-            users s ON s.role='ETUDIANT' AND EXISTS (
-                SELECT 1 FROM inscriptions i WHERE i.etudiant_id=s.id AND i.cours_id=c.id
-            )
-                AND (e.groupe IS NULL OR s.groupe=e.groupe)
-            """;
-
-    static List<Map<String,Object>> week(int user, LocalDate day) throws SQLException {
-        String sql = """
-                SELECT e.id, d::text AS date, e.jour, e.salle, e.type_seance,
-                    to_char(e.heure_debut,'HH24:MI') AS debut, to_char(e.heure_fin,'HH24:MI') AS fin,
-                    c.intitule, c.filiere, e.groupe, concat_ws(' ',p.prenom,p.nom) AS prof,
-                    s.id AS student, concat_ws(' ',s.prenom,s.nom) AS name, s.groupe AS classe, a.status,
-                    (d + e.heure_debut <= now() AT TIME ZONE 'Africa/Casablanca') AS started
-                """ + SESSIONS + """
-                CROSS JOIN LATERAL (SELECT ?::date + (dow-1) AS d) occurrence
-                JOIN users viewer ON viewer.id=?
-                LEFT JOIN users p ON p.id=c.prof_id
-                LEFT JOIN
-                """ + ROSTER + """
-                    AND (viewer.role='PROFESSEUR' OR s.id=viewer.id)
-                LEFT JOIN attendance a ON a.session_id=e.id AND a.student_id=s.id AND a.held_on=d
-                WHERE viewer.role='ADMINISTRATEUR' OR (viewer.role='ETUDIANT' AND s.id=viewer.id)
-                   OR (viewer.role='PROFESSEUR' AND c.prof_id=viewer.id)
-                ORDER BY dow,e.heure_debut,e.id,s.groupe,s.nom,s.prenom
-                """;
-        var rows = new ArrayList<Map<String,Object>>();
-        try (var db = DBUtil.getConnection(); var ps = db.prepareStatement(sql)) {
-            var monday = day.with(java.time.DayOfWeek.MONDAY);
-            ps.setObject(1, monday);
-            ps.setInt(2, user);
-            try (var rs = ps.executeQuery()) {
-                var meta = rs.getMetaData();
-                while (rs.next()) {
-                    var row = new HashMap<String,Object>();
-                    for (int i=1; i<=meta.getColumnCount(); i++)
-                        row.put(meta.getColumnLabel(i), rs.getObject(i));
-                    rows.add(row);
-                }
-            }
-        }
-        return rows;
+    private void week(HttpExchange exchange) throws IOException, SQLException {
+        var user = Http.user(exchange);
+        var day = CampusTime.today().plusWeeks(Http.pathNumber(exchange));
+        Http.json(exchange, 200, repository.week(user.id(), day));
     }
 
-    @Override boolean save(int teacher, String body) throws SQLException {
-        Mark mark = parse(body, Mark.class);
-        if (mark == null || mark.date == null || mark.status == null ||
-                !Set.of("Présent","Absent","Justifié").contains(mark.status)) return false;
-        String sql = """
-                INSERT INTO attendance(session_id,student_id,held_on,status)
-                SELECT e.id,s.id,d,?
-                """ + SESSIONS + " JOIN " + ROSTER + """
-                CROSS JOIN (SELECT ?::date AS d) occurrence
-                JOIN users p ON p.id=c.prof_id AND p.role='PROFESSEUR'
-                WHERE p.id=? AND e.id=? AND s.id=? AND extract(isodow FROM d)=dow
-                  AND d + e.heure_debut <= now() AT TIME ZONE 'Africa/Casablanca'
-                ON CONFLICT(session_id,student_id,held_on) DO UPDATE SET status=excluded.status
-                """;
-        try (var db = DBUtil.getConnection(); var ps = db.prepareStatement(sql)) {
-            ps.setString(1, mark.status);
-            ps.setObject(2, LocalDate.parse(mark.date));
-            ps.setInt(3, teacher);
-            ps.setInt(4, mark.session);
-            ps.setInt(5, mark.student);
-            return ps.executeUpdate()==1;
+    private void mark(HttpExchange exchange) throws IOException, SQLException {
+        var teacher = Http.teacher(exchange);
+        Mark mark = Http.readJson(exchange, Mark.class);
+        if (mark.session() < 1 || mark.student() < 1 || mark.date() == null || mark.status() == null
+                || !Set.of("Présent", "Absent", "Justifié").contains(mark.status())) {
+            throw new HttpError(400, "Données d’appel invalides.");
         }
+        var date = LocalDate.parse(mark.date());
+        if (date.isAfter(CampusTime.today()) || date.getYear() < 1
+                || !repository.save(teacher.id(), mark, date)) {
+            throw new HttpError(400, "Vérifiez la séance, la date et l’inscription de l’étudiant.");
+        }
+        Http.json(exchange, 200, "Présence enregistrée.");
     }
 }

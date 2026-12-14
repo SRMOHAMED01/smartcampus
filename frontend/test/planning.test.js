@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { available, calendar } from '../src/planning.js'
+import {
+  available,
+  calendar,
+  matchingRooms,
+  upcomingBookings,
+  weekStart,
+  groupSessions,
+} from '../src/planning.js'
 
 test('dates use campus time across year boundaries', () => {
   assert.deepEqual(calendar('2026-12-31T23:58', 2), ['2026-12-31', '2027-01-01'])
@@ -16,4 +23,44 @@ test('exclude past, started, occupied and personally conflicting slots', () => {
     ],
   }
   assert.deepEqual(available({ now: day + 'T09:00', open: 8, close: 13, schedule }, day, 1), [12])
+})
+
+test('room filters combine equipment, capacity and free start times', () => {
+  const day = '2026-12-13'
+  const rooms = [
+    { id: 1, capacity: 4, equipment: 'Écran' },
+    { id: 2, capacity: 8, equipment: 'Écran' },
+    { id: 3, capacity: 10, equipment: 'Projecteur' },
+  ]
+  const slots = [
+    { day, hour: 9, room: 1 },
+    { day, hour: 10, room: 3, bookingId: 7 },
+    { day, hour: 8, room: 2, bookingId: 6 },
+  ]
+  const data = { now: day + 'T08:20', open: 8, close: 12, schedule: { rooms, slots } }
+  const filters = { capacity: 6, equipment: 'Écran', hour: '9' }
+  assert.deepEqual(matchingRooms(data, day, filters), [{ room: rooms[1], hours: [9] }])
+  assert.deepEqual(matchingRooms(data, day, { ...filters, hour: '10' }), [])
+  assert.deepEqual(matchingRooms(data, day, { ...filters, hour: '' }), [
+    { room: rooms[1], hours: [9, 11] },
+  ])
+  assert.deepEqual(upcomingBookings(data), [slots[1]])
+})
+
+test('week offsets use the Monday of the campus week', () => {
+  assert.equal(weekStart('2027-01-03T23:59', 0), '2026-12-28')
+  assert.equal(weekStart('2027-01-04T00:00', -1), '2026-12-28')
+  assert.equal(weekStart('2027-01-04T00:00', 1), '2027-01-11')
+})
+
+test('the timetable keeps rosters together when filtering by day and text', () => {
+  const lesson = { id: 1, jour: 'LUNDI', intitule: 'Réseaux', salle: 'Amphi A' }
+  const rows = [
+    { ...lesson, student: 10 },
+    { ...lesson, student: 11 },
+    { ...lesson, id: 2, jour: 'MARDI' },
+  ]
+  assert.deepEqual(groupSessions(rows, 'LUNDI', '  reseau '), [rows.slice(0, 2)])
+  assert.equal(groupSessions(rows, '', 'amphi').length, 2)
+  assert.deepEqual(groupSessions(rows, 'MARDI', 'physique'), [])
 })

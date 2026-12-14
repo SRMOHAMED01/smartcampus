@@ -1,0 +1,99 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif";
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif";
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  font-style: italic;
+}
+:root {
+  --ink: #102f3b;
+  --muted: #526874;
+  --teal: #00675f;
+  --deep: #044d49;
+  --mint: #e3f3ee;
+  --line: #dae4e3;
+  --cream: #fcf7ec;
+  --gold: #db8c30;
+  --red: #ad3527;
+  --paper: #f6f8f7;
+  --serif: "Source Serif", Georgia, serif;
+  font: 16px/1.5 "DM Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: white;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body,h1,h2,h3,p,ul,fieldset {margin:0}
+h1,h2,h3 {line-height:1.16;letter-spacing:-.035em}
+p,small {color:var(--muted)}
+h2 {font-size:1.5rem}
+h3 {font-size:1.12rem}
+button,input,select {font:inherit;color:inherit;border:0;background:none;min-width:0;padding:0}
+button,a,select {cursor:pointer}
+button,a {font-weight:650;text-decoration:none;color:inherit}
+button,a,input,select {transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s}
+button:disabled {opacity:.5;cursor:not-allowed}
+:focus-visible {outline:3px solid #de902b;outline-offset:4px}
+svg.lucide {width:1.2em;height:1.2em;flex-shrink:0;stroke-width:1.85}
+input,select {
+  display:block;min-height:44px;padding:10px 14px;border:1px solid #cbd8d8;
+  font-weight:450;border-radius:9px;background:white;font-size:.94rem;max-width:100%;
+}
+input {width:100%}
+input:focus,select:focus {border-color:var(--teal);box-shadow:0 0 0 3px #00675f1f;outline:none}
+label {font-weight:650;font-size:.91rem}
+.search {display:flex;align-items:center;position:relative;min-width:0}
+.search svg {position:absolute;left:15px;color:var(--muted)}
+.search input {padding-left:44px}
+.wrap {width:min(1232px,88%);margin-inline:auto}
+.brand {display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-align:left;flex-shrink:0}
+.brand img {width:45px;height:45px}
+.brand span {font-size:1.8rem;line-height:1;letter-spacing:.025em;font-weight:850}
+.brand small {display:block;font-size:.65rem;letter-spacing:.19em;font-weight:800;text-transform:uppercase;margin-top:4px;color:var(--teal)}
+.text-link,.primary,.secondary,.icon-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-size:.94rem;line-height:1.3;font-weight:650;
+}
+.primary,.secondary,.icon-button {border-radius:9px;min-height:46px;padding:12px 21px}
+.primary {background:var(--teal);color:white}
+.primary:hover:not(:disabled) {background:var(--deep);box-shadow:0 4px 12px #123a3826}
+.secondary,.icon-button {border:1px solid #d2dfdd;background:white;color:var(--ink)}
+.secondary:hover:not(:disabled),.icon-button:hover:not(:disabled) {background:var(--mint);border-color:#95c7bd;color:var(--teal)}
+.icon-button {width:40px;min-height:40px;padding:0;flex-shrink:0}
+.icon-button svg {width:20px;height:20px}
+.text-link {color:var(--teal);gap:7px}
+.text-link:hover:not(:disabled) {text-decoration:underline;text-underline-offset:5px;color:var(--deep)}
+.kicker {display:inline-flex;gap:12px;align-items:center;letter-spacing:.145em;line-height:1.5;text-transform:uppercase;color:var(--teal);font-weight:800;font-size:.77rem}
+.kicker::before {content:'';width:32px;height:2px;background:var(--gold);flex-shrink:0}
+.avatar,.tile-icon {display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;background:var(--mint);color:var(--teal)}
+.avatar {width:44px;height:44px;border-radius:50%;font-size:.9rem;font-weight:700}
+.tile-icon {width:48px;height:48px;border-radius:13px}
+.tile-icon svg {width:25px;height:25px}
+[role="alert"] {color:var(--red)}
+@media(max-width:850px){.wrap {width:92%}}
+@media(max-width:600px){
+  .wrap {width:90%}
+  .brand {gap:7px}
+  .brand img {width:36px;height:36px}
+  .brand span {font-size:1.42rem}
+  .brand small {font-size:.51rem}
+  .primary,.secondary {padding:11px 15px;min-height:42px}
+  .kicker {font-size:.67rem;letter-spacing:.11em;gap:9px}
+  .kicker::before {width:23px}
+  input,select {font-size:1rem}
+}
+@media(prefers-reduced-motion:no-preference) {html {scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important}}

@@ -1,0 +1,149 @@
+.login {position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+.login-art {height:100%;object-fit:cover;object-position:65% center;position:absolute;right:0;top:0;width:50%;min-height:650px}
+.login section {display:flex;flex-direction:column;justify-content:space-between;padding:40px 12%;gap:45px;min-height:650px}
+.login-top,.portal-top .wrap,.account,.page-title,.weekbar,.filters,.notice,.panel-title,.overview,.week-filter {display:flex;align-items:center;gap:14px}
+.login-top,.page-title,.overview {justify-content:space-between}
+.login form {width:min(100%,410px);align-self:center}
+.login h1,.page-title h1 {font:570 clamp(2.25rem,3.4vw,3.2rem)/1.1 var(--serif);letter-spacing:-.05em;margin-top:12px}
+.login p {margin-top:16px}
+.login label {display:block;margin:22px 0 7px}
+.input-icon {position:relative;display:flex;align-items:center;color:var(--muted)}
+.input-icon>svg {position:absolute;left:16px}
+.input-icon input {padding:15px 46px;color:var(--ink)}
+.input-icon button {display:grid;place-items:center;position:absolute;right:0;width:46px;height:46px}
+.login .primary {width:100%;margin-top:26px;min-height:52px}
+.login section>small {text-align:center}
+.portal {min-height:100svh;background:var(--paper)}
+.portal-top {background:white;border-bottom:1px solid var(--line)}
+.portal-top .wrap {min-height:78px;gap:24px}
+.account {margin-left:auto;font-size:.93rem}
+.account small,.listing small {display:block}
+.page-title {padding:36px 0 28px}
+.page-title>span,.location,.title,.grid small,.details,.weekbar button,.feedback {display:flex;align-items:center;gap:8px}
+.page-title>span,.availability-note,.portal footer {font-size:.91rem;color:var(--muted)}
+.page-title>span {text-transform:capitalize}
+.portal nav {display:flex;align-items:stretch;gap:26px;border-bottom:1px solid var(--line);margin-bottom:26px;overflow-x:auto;scrollbar-width:thin}
+.portal nav a {color:var(--muted);font-size:.94rem;display:flex;align-items:center;gap:8px;padding:14px 2px;border-bottom:3px solid transparent;white-space:nowrap}
+.portal nav a:hover,.portal nav a[aria-current] {color:var(--teal);border-color:var(--teal)}
+.portal nav b,.type,.mark,.listing span {display:inline-block;font-size:.78rem;background:var(--mint);color:var(--teal);padding:3px 9px;border-radius:6px;font-weight:650}
+.portal footer {padding:32px 0}
+.overview,.empty-panel,.panel,.grid article,.gradeRow,.lesson,dialog {background:white;border:1px solid var(--line);border-radius:16px;padding:24px}
+.overview {background:linear-gradient(105deg,#064c48,#02695d);color:white;padding:28px 32px;border:none;margin-bottom:20px}
+.overview h2 {font:500 2rem var(--serif);letter-spacing:-.025em}
+.overview p,.overview dt {color:#ceede6;font-size:.94rem}
+.overview dl {display:flex;align-items:center;margin:0}
+.overview dl div {display:flex;flex-direction:column-reverse;text-align:center;padding:0 clamp(15px,3vw,45px);border-left:1px solid #ffffff47}
+.overview dd {margin:0;font-weight:700;font-size:1.7rem}
+.dashboard-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel-title {margin-bottom:18px;gap:10px}
+.panel-title>svg,.location svg {color:var(--teal)}
+.panel h2 {font-size:1.24rem}
+.panel-title button {margin-left:auto}
+.listing {padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.listing:last-child {padding-bottom:0}
+.listing span {float:right;margin-left:8px}
+.listing p {font-size:.92rem;margin-top:5px}
+.listing small {margin-top:6px}
+.panel .search {margin-bottom:12px}
+.weekbar,.filters,.week-filter {flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.weekbar h2,.filters h2 {margin-right:auto;font-size:1.35rem}
+.weekbar button,.hours button {border:1px solid var(--line);font-size:.88rem;background:white;border-radius:8px;min-height:42px;padding:8px 12px;justify-content:center}
+.weekbar button:hover:not(:disabled),.hours button:hover {color:white;background:var(--teal)}
+.week-filter label {flex:1}
+.lesson,.gradeRow {display:grid;align-items:center;gap:16px;margin-top:12px;padding:20px 24px;color:var(--muted);font-size:.9rem}
+.lesson {grid-template-columns:minmax(130px,17%) 1fr minmax(105px,15%) minmax(130px,16%)}
+.lesson strong,.gradeRow strong {font-size:1.02rem;color:var(--ink);line-height:1.75}
+.lesson>div:first-child {text-transform:capitalize;border-right:1px solid var(--line)}
+.mark {justify-self:end;background:#f2f5f6;color:var(--muted)}
+.mark[data-mark="Présent"] {color:var(--teal);background:var(--mint)}
+.mark[data-mark="Absent"] {background:#fff1ea;color:var(--red)}
+.lesson details {grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+.lesson summary {color:var(--teal);cursor:pointer;font-weight:650}
+.lesson label {display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:12px}
+.grades h3 {margin-top:28px}
+.gradeRow {grid-template-columns:1fr auto}
+.gradeRow fieldset {border:0;min-inline-size:0;display:flex;gap:14px;padding:0;align-items:end}
+.gradeRow label {display:grid;gap:4px;min-width:70px;text-align:center;font-size:.84rem}
+.gradeRow input {width:88px;text-align:center;padding:8px}
+.gradeRow fieldset label:last-child strong {color:var(--teal)}
+.gradeRow small {grid-column:1/-1;font-size:.9rem;font-weight:600;color:var(--teal)}
+.gradeRow small[role=alert] {color:var(--red)}
+.dates {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:16px 0 26px}
+.dates button {border:1px solid var(--line);background:white;padding:12px 0;border-radius:12px;text-transform:capitalize;font-size:.85rem;color:var(--muted);font-weight:500}
+.dates button:hover {border-color:var(--teal)}
+.dates strong {display:block;text-transform:none;font-size:1rem}
+.dates button[aria-pressed=true] {background:var(--teal);color:white}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(334px,100%),1fr));gap:18px}
+.empty-panel {grid-column:1/-1;text-align:center;padding:55px 15px}
+.empty-panel svg {color:var(--teal);width:36px;height:36px}
+.empty-panel h2 {margin:12px 0 18px}
+.empty-panel .primary svg {color:white;width:19px;height:19px}
+.grid article {padding:22px}
+.grid .title {gap:15px}
+.grid small {margin-top:4px}
+.grid .icon {display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--mint);color:var(--teal)}
+.details {font-size:.9rem;padding:16px 0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.hours {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.hours button {background:#eff7f4;color:var(--teal);font-size:.82rem;padding:6px 0;border-color:transparent;min-height:38px}
+.grid .kicker {letter-spacing:.04em}
+.grid .kicker+h3,.cancel,dialog h2,dialog p,dialog .primary {margin-top:15px}
+.cancel {color:var(--red)}
+.cancel:hover {text-decoration:underline}
+dialog {color:var(--ink);width:min(430px,92vw);padding:32px}
+dialog::backdrop {background:#0d2f3d77}
+dialog .primary {width:100%;margin-top:24px}
+dialog .exit {position:absolute;right:18px;top:18px}
+.notice,.feedback {padding:16px 20px;border-radius:10px;margin:14px 0;gap:18px;flex-wrap:wrap}
+.feedback {justify-content:center;background:white}
+.notice {background:var(--mint);color:var(--deep)}
+.notice[role=alert],.feedback[role=alert] {color:var(--red);background:#fff0e9}
+.notice button:last-child {margin-left:auto;display:flex}
+@media(max-width:1080px){
+  .portal nav {gap:18px}
+  .gradeRow {grid-template-columns:1fr}
+  .gradeRow fieldset {justify-content:space-between}
+  .login section {padding-inline:8%}
+}
+@media(max-width:850px){
+  .page-title>span {display:none}
+  .login {display:block;min-height:100svh}
+  .login section {padding:30px 6%;min-height:100svh}
+  .login-art {display:none}
+  .dashboard-grid {grid-template-columns:1fr}
+  .weekbar h2 {width:100%}
+  .weekbar button {flex:1}
+  .lesson {grid-template-columns:1fr 1fr}
+  .lesson>div:nth-child(2) {grid-column:1/-1;grid-row:1}
+  .lesson>div:first-child {border:none}
+  .mark {justify-self:start}
+  .overview {flex-direction:column;align-items:start}
+  .overview dl {width:100%;justify-content:space-between}
+  .overview dl div {border:none;padding:0}
+  .overview dt {font-size:.8rem}
+  .filters h2 {width:100%}
+  .filters select {flex:1}
+}
+@media(max-width:600px){
+  .account>div {display:none}
+  .portal-top .wrap {gap:12px;min-height:66px}
+  .page-title {padding:24px 0 14px}
+  .portal nav {margin-bottom:18px}
+  .portal nav a {font-size:.88rem}
+  .lesson,.gradeRow,.panel,.overview,.grid article {padding:16px}
+  .weekbar,.week-filter {gap:6px}
+  .weekbar button {gap:2px;padding:5px 3px;font-size:.78rem}
+  .week-filter label {flex-basis:100%}
+  .week-filter select {width:100%}
+  .gradeRow fieldset {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .gradeRow label {min-width:0}
+  .gradeRow input {width:100%;font-size:.88rem;padding-inline:2px}
+  .gradeRow button {grid-column:1/-1;margin-top:8px}
+  .dates {gap:5px;margin-bottom:18px}
+  .dates button {font-size:.75rem}
+  .dates strong {font-size:.78rem}
+  .filters select {font-size:.86rem;flex-basis:100%}
+  .listing span {display:block;width:fit-content;margin:4px 0;float:none}
+  .overview dt {font-size:.73rem}
+  .overview h2 {font-size:1.7rem}
+  .lesson label {flex-wrap:wrap}
+}

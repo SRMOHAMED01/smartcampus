@@ -1,18 +1,24 @@
 package ma.ensa.smartcampus.util;
 
 import ma.ensa.smartcampus.model.User;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SessionManager {
+public final class SessionManager {
+    private SessionManager() {}
+
     private record Session(User user, Instant expires) {}
     private static final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
     public static String createSession(User user) {
-        var now = Instant.now();
+        return createSession(user, Instant.now());
+    }
+
+    static String createSession(User user, Instant now) {
         sessions.values().removeIf(s -> !now.isBefore(s.expires()));
         String id = UUID.randomUUID().toString();
         sessions.put(id, new Session(user, now.plus(Duration.ofHours(4))));
@@ -20,10 +26,14 @@ public class SessionManager {
     }
 
     public static User getUser(String id) {
+        return getUser(id, Instant.now());
+    }
+
+    static User getUser(String id, Instant now) {
         if (id == null) return null;
         Session session = sessions.get(id);
         if (session == null) return null;
-        if (Instant.now().isBefore(session.expires())) return session.user();
+        if (now.isBefore(session.expires())) return session.user();
         sessions.remove(id, session);
         return null;
     }

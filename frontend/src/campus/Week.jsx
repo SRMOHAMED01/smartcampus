@@ -1,0 +1,158 @@
+import React, { useState } from 'react'
+import { ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
+import { request } from '../shared/api'
+import { useResource } from '../shared/useResource'
+import Feedback from '../shared/Feedback'
+import { dateLabel } from '../shared/format'
+import { groupSessions, weekStart } from '../planning'
+
+function Lesson({ group, role, attendance, saving, mark }) {
+  const session = group[0]
+  const { date, debut, fin, intitule, type_seance, filiere, groupe, prof, salle, status, started } =
+    session
+  return (
+    <div className="lesson">
+      <div>
+        <strong>{dateLabel(date, { weekday: 'long', day: 'numeric', month: 'short' })}</strong>
+        <br />
+        {debut} – {fin}
+      </div>
+      <div>
+        <strong>
+          {intitule} <span className="type">{type_seance}</span>
+        </strong>
+        <br />
+        {filiere} {groupe} · {prof || 'Enseignant à préciser'}
+      </div>
+      <strong className="location">
+        <MapPin />
+        {salle}
+      </strong>
+      {role === 'ETUDIANT' && (
+        <span className="mark" data-mark={status}>
+          {status || (started ? 'Appel en attente' : 'À venir')}
+        </span>
+      )}
+      {role === 'PROFESSEUR' && (
+        <details open={attendance}>
+          <summary>
+            Gérer les absences · {group.filter((row) => row.status === 'Absent').length} absence(s)
+          </summary>
+          {!started && <p>Saisie disponible au début de la séance.</p>}
+          {!session.student ? (
+            <p>Aucun étudiant inscrit.</p>
+          ) : (
+            group.map((row) => (
+              <label key={row.student}>
+                {row.name} · {row.classe} · n° {row.student}
+                <select
+                  disabled={saving || !started}
+                  value={row.status || ''}
+                  onChange={(event) => mark(row, event.target.value)}
+                >
+                  <option disabled value="">
+                    Non renseigné
+                  </option>
+                  <option>Présent</option>
+                  <option>Absent</option>
+                  <option>Justifié</option>
+                </select>
+              </label>
+            ))
+          )}
+        </details>
+      )}
+    </div>
+  )
+}
+
+export default function Week({ role, now, attendance }) {
+  const [offset, setOffset] = useState(0)
+  const [query, search] = useState('')
+  const [day, changeDay] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const week = useResource('/api/v1/week/' + offset, { refreshKey: now })
+  const rows = week.data || []
+  const sessions = groupSessions(rows, day, query)
+
+  function move(next) {
+    setError('')
+    setOffset(next)
+  }
+
+  async function mark(row, status) {
+    setSaving(true)
+    setError('')
+    try {
+      await request('/api/v1/attendance', {
+        method: 'POST',
+        body: { session: row.id, student: row.student, date: row.date, status },
+      })
+      week.reload()
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section className="week">
+      <div className="weekbar">
+        <h2>Semaine du {dateLabel(weekStart(now, offset))}</h2>
+        <button disabled={saving || offset <= -52} onClick={() => move(offset - 1)}>
+          <ChevronLeft /> Précédente
+        </button>
+        <button disabled={saving} onClick={() => move(0)}>
+          Cette semaine
+        </button>
+        <button disabled={saving || offset >= 52} onClick={() => move(offset + 1)}>
+          Suivante <ChevronRight />
+        </button>
+      </div>
+      <div className="week-filter">
+        <label className="search">
+          <Search />
+          <input
+            type="search"
+            placeholder="Cours, salle ou professeur"
+            aria-label="Filtrer les séances"
+            value={query}
+            onChange={(event) => search(event.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Filtrer par jour"
+          value={day}
+          onChange={(event) => changeDay(event.target.value)}
+        >
+          <option value="">Tous les jours</option>
+          {[...new Set(rows.map((row) => row.jour))].map((d) => (
+            <option key={d} value={d}>
+              {d.charAt(0) + d.slice(1).toLowerCase()}
+            </option>
+          ))}
+        </select>
+      </div>
+      {!week.data ? (
+        <Feedback {...week} />
+      ) : !rows.length ? (
+        <p>Aucune séance pour ce profil.</p>
+      ) : (
+        !sessions.length && <p className="feedback">Aucune séance ne correspond à ces filtres.</p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {sessions.map((group) => (
+        <Lesson
+          key={group[0].id}
+          group={group}
+          role={role}
+          attendance={attendance}
+          saving={saving}
+          mark={mark}
+        />
+      ))}
+    </section>
+  )
+}

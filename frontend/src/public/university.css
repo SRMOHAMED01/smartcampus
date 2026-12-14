@@ -1,0 +1,127 @@
+.site-header {position:sticky;top:0;background:white;z-index:5;border-bottom:1px solid #122d3912}
+.header-inner,.site-header nav,.welcome-actions,.section-heading,.directory-fields,.pager,.faculty-list li {display:flex;align-items:center}
+.header-inner {justify-content:space-between;min-height:82px;gap:26px}
+.site-header nav {gap:clamp(22px,3vw,48px);align-self:stretch}
+.site-header nav a {display:flex;align-items:center;position:relative;font-size:.98rem;color:#29434b;font-weight:580}
+.site-header nav a:hover,.site-header nav a[aria-current] {color:var(--teal)}
+.site-header nav a[aria-current]::after {content:'';position:absolute;height:3px;border-radius:4px;background:var(--teal);inset:auto 0 0}
+.toggle-menu {display:none}
+.university section,.university footer {scroll-margin-top:80px}
+.welcome {isolation:isolate;position:relative;min-height:clamp(505px,41.5vw,685px);display:flex;align-items:center;background:linear-gradient(105deg,#fbf7ee 10%,#fff5df 70%);overflow:hidden}
+.campus-art {position:absolute;z-index:-1;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:54% 52%;mask-image:linear-gradient(to right,transparent,#0001 8%,#0008 24%,black 39%)}
+.welcome .wrap {padding-block:52px 94px}
+.welcome h1,.university h2 {font-family:var(--serif);font-weight:580}
+.welcome h1 {font-size:clamp(3rem,4.65vw,5.3rem);line-height:1.075;margin:22px 0 34px;letter-spacing:-.047em}
+.welcome em {font-weight:540;color:var(--teal);letter-spacing:-.035em}
+.welcome-actions {gap:30px}
+.welcome-actions .primary {min-height:51px;gap:18px}
+.welcome-actions .text-link {color:var(--ink)}
+.shortcuts {display:grid;grid-template-columns:repeat(4,1fr);background:white;box-shadow:0 10px 35px #1f3e4d12,0 2px 6px #1f3e4d06;border:1px solid #132f3b0d;position:relative;margin-top:-49px;z-index:1;border-radius:17px;padding:24px 0}
+.shortcuts a {display:flex;align-items:center;gap:clamp(10px,1vw,16px);padding:2px clamp(14px,1.85vw,32px);font-size:clamp(.92rem,1.13vw,1.06rem);letter-spacing:-.018em;line-height:1.2}
+.shortcuts a+a {border-left:1px solid var(--line)}
+.shortcuts a>svg {margin-left:auto;color:#64818a;width:19px;transition:transform .2s}
+.shortcuts a:hover {color:var(--teal)}
+.shortcuts a:hover>svg {transform:translateX(3px);color:var(--teal)}
+.shortcuts a:nth-child(2) .tile-icon {color:#345e9f;background:#eaf1ff}
+.shortcuts a:nth-child(3) .tile-icon {color:#b46514;background:#fff1db}
+.shortcuts a:nth-child(4) .tile-icon {color:#77519d;background:#f3ecfa}
+.courses,.directory {padding-block:clamp(58px,5.2vw,90px)}
+.section-heading {justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:28px}
+.section-heading .text-link {margin-bottom:6px}
+.university h2 {font-size:clamp(2.2rem,3.2vw,3rem);margin-top:10px;letter-spacing:-.045em}
+.programs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.programs article {border-radius:15px;padding:22px 20px;background:var(--tint,#edf6f4);color:var(--tone,var(--teal))}
+.programs article:nth-child(2){--tint:#edf3fc;--tone:#295897}
+.programs article:nth-child(3){--tint:#f1f6e8;--tone:#4c7123}
+.programs article:nth-child(4){--tint:#fff4e4;--tone:#a55615}
+.programs article:nth-child(5){--tint:#f4f0fb;--tone:#734b9f}
+.programs article>div {display:flex;align-items:center;justify-content:space-between;letter-spacing:.06em}
+.programs article svg {width:31px;height:31px}
+.programs h3 {margin:24px 0 12px;color:var(--ink);line-height:1.25}
+.programs p {font-size:.9rem;line-height:1.55}
+.directory {background:var(--paper)}
+.directory-fields {gap:14px}
+.directory-fields label {flex:1}
+.directory-fields input,.directory-fields select {min-height:50px}
+.faculty-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:24px 0}
+.faculty-list li {gap:16px;background:white;padding:18px;border:1px solid var(--line);border-radius:14px;font-size:.96rem}
+.faculty-list small {display:block;margin-top:3px;font-size:.87rem}
+.pager {font-size:.93rem;gap:15px;color:var(--muted)}
+.pager>span:first-child {margin-right:auto}
+.university footer {background:#10343d;color:white;padding:54px 0 26px}
+.university footer .wrap {display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.university footer h2 {font-family:inherit;font-size:1.13rem;margin:0 0 16px;letter-spacing:-.015em}
+.university footer a,.university footer p {display:flex;align-items:center;gap:10px;width:fit-content;margin-top:10px;color:#dbe8e7;font-size:.93rem;font-weight:450;max-width:300px}
+.university footer a:hover {color:white;text-decoration:underline}
+.university footer .brand {margin:0 0 15px;color:white}
+.university footer .brand small {color:#bcded8}
+.university footer .brand img {filter:brightness(0) invert(1)}
+.university footer .wrap>small {grid-column:1/-1;border-top:1px solid #ffffff2a;padding-top:22px;color:#b5cece}
+@media(min-width:1800px) {
+  .campus-art {width:61%;object-position:55% 55%}
+  .welcome .wrap {width:80%;max-width:1480px}
+}
+@media(max-width:1150px) {
+  .programs {grid-template-columns:repeat(3,1fr)}
+  .shortcuts .tile-icon {width:40px;height:40px;border-radius:11px}
+  .shortcuts .tile-icon svg {width:22px;height:22px}
+  .welcome {min-height:455px}
+  .campus-art {width:60%;object-position:60% center}
+  .welcome-actions {gap:22px}
+  .welcome-actions .primary {gap:10px;padding-inline:16px}
+}
+@media(max-width:960px){
+  .header-inner {min-height:72px;gap:12px}
+  .site-header nav {gap:20px}
+  .site-header nav a {font-size:.9rem}
+  .welcome h1 {font-size:clamp(2.38rem,5vw,3rem)}
+  .welcome-actions .text-link {font-size:.9rem}
+  .welcome-actions .primary {font-size:.88rem}
+  .shortcuts {grid-template-columns:repeat(2,1fr);row-gap:18px;padding:18px 0;margin-top:-36px}
+  .shortcuts a {padding-inline:20px;font-size:1rem;gap:14px}
+  .shortcuts a:nth-child(3){border:0}
+  .faculty-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  .header-inner {gap:10px;min-height:68px}
+  .site-header .primary {margin-left:auto;font-size:.87rem;gap:7px}
+  .toggle-menu {display:inline-flex;border:none;width:32px}
+  .toggle-menu svg {width:24px;height:24px}
+  .site-header nav {display:none;position:absolute;inset:100% 0 auto;background:white;padding:12px 5% 22px;box-shadow:0 14px 22px #19373719}
+  .site-header nav.is-open {display:grid;gap:0}
+  .site-header nav a {padding:14px 0;font-size:1rem}
+  .site-header nav a[aria-current]::after {width:36px}
+  .welcome {display:block;min-height:0;background:var(--cream)}
+  .welcome .wrap {padding-block:42px 6px}
+  .campus-art {position:relative;display:block;width:100%;height:auto;max-height:370px;margin-top:-20px;object-position:60% 50%;mask-image:linear-gradient(transparent,black 22%)}
+  .welcome {display:flex;flex-direction:column-reverse}
+  .welcome h1 {font-size:clamp(2rem,8.9vw,3.35rem);margin:16px 0 24px}
+  .welcome-actions {gap:20px}
+  .welcome-actions .primary {min-height:45px}
+  .shortcuts {margin-top:-22px}
+  .programs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faculty-list {grid-template-columns:1fr;gap:10px}
+  .directory-fields {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .university footer .wrap {grid-template-columns:1fr 1fr;gap:24px}
+  .university footer .wrap>div:first-child {grid-column:1/-1}
+}
+@media(max-width:580px){
+  .shortcuts {gap:0;padding:5px 14px;display:block}
+  .shortcuts a {padding:12px 0;gap:15px;font-size:.95rem}
+  .shortcuts a+a,.shortcuts a:nth-child(3) {border-left:none;border-top:1px solid #e7eeec}
+  .shortcuts .tile-icon {width:36px;height:36px}
+  .shortcuts .tile-icon svg {width:20px;height:20px}
+  .programs,.university footer .wrap {grid-template-columns:1fr}
+  .programs article {padding:18px}
+  .programs h3 {margin:15px 0 8px}
+  .section-heading {gap:12px;margin-bottom:20px}
+  .university h2 {margin-top:6px}
+  .courses,.directory {padding-block:44px}
+}
+@media(max-width:365px){
+  .header-inner {gap:6px}
+  .site-header .primary {font-size:.8rem;padding:10px}
+  .welcome-actions {gap:12px}
+  .welcome-actions .primary {padding-inline:10px}
+  .welcome-actions .text-link {font-size:.8rem}
+}

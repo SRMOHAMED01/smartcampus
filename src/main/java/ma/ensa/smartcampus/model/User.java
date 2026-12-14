@@ -1,46 +1,27 @@
 package ma.ensa.smartcampus.model;
 
-public class User {
-    private int id;
-    private String email;
-    private String password;
-    private String role; // ETUDIANT, PROFESSEUR, ADMINISTRATEUR
-    private String nom;
-    private String prenom;
-    private String filiere;
-    private String groupe;
-
-    public User() {}
-
-    public User(int id, String email, String role, String nom, String prenom, String filiere, String groupe) {
-        this.id = id;
-        this.email = email;
-        this.role = role;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.filiere = filiere;
-        this.groupe = groupe;
+/** The session only stores the fields needed to identify and display the signed-in user. */
+public record User(int id, String email, String role, String nom, String prenom, String filiere, String groupe) {
+    public String getNomComplet() {
+        return nom != null && prenom != null ? prenom + " " + nom : email;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
-    public String getPrenom() { return prenom; }
-    public void setPrenom(String prenom) { this.prenom = prenom; }
-    public String getFiliere() { return filiere; }
-    public void setFiliere(String filiere) { this.filiere = filiere; }
-    public String getGroupe() { return groupe; }
-    public void setGroupe(String groupe) { this.groupe = groupe; }
+    public boolean isStudent() {
+        return "ETUDIANT".equals(role);
+    }
 
-    public String getNomComplet() {
-        if (nom != null && prenom != null) return prenom + " " + nom;
-        return email;
+    public boolean isTeacher() {
+        return "PROFESSEUR".equals(role);
+    }
+
+    public boolean isAdmin() {
+        return "ADMINISTRATEUR".equals(role);
+    }
+
+    public String dashboardPath() {
+        if (isStudent()) return "/dashboard/etudiant";
+        if (isTeacher()) return "/dashboard/professeur";
+        if (isAdmin()) return "/dashboard/admin";
+        return "/campus";
     }
 }
