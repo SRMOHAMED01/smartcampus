@@ -6,6 +6,9 @@ import {
   DoorOpen,
   LayoutDashboard,
   LogOut,
+  Megaphone,
+  GraduationCap,
+  CalendarClock,
   Users,
 } from 'lucide-react'
 import Brand from '../shared/Brand'
@@ -20,20 +23,39 @@ import Login from './Login'
 import Week from './Week'
 import Grades from './Grades'
 import Rooms from './Rooms'
+import Exams from './Exams'
+import Admin from './Admin'
 import './campus.css'
 
 function navigationFor(role) {
-  const teacher = role === 'PROFESSEUR'
-  return [
-    ['dashboard', LayoutDashboard, 'Tableau de bord'],
-    ['week', CalendarDays, 'Emploi du temps'],
-    ...(teacher ? [['attendance', Users, 'Absences']] : []),
-    ...(role === 'ADMINISTRATEUR'
-      ? []
-      : [['grades', ClipboardList, teacher ? 'Gérer les notes' : 'Notes et absences']]),
-    ['rooms', DoorOpen, 'Salles d’étude'],
-    ['mine', CalendarCheck, 'Mes réservations'],
-  ]
+  if (role === 'ETUDIANT') {
+    return [
+      ['dashboard', LayoutDashboard, 'Tableau de bord'],
+      ['week', CalendarDays, 'Emploi du temps'],
+      ['exams', GraduationCap, 'Examens'],
+    ]
+  }
+  if (role === 'PROFESSEUR') {
+    return [
+      ['dashboard', LayoutDashboard, 'Tableau de bord'],
+      ['week', CalendarDays, 'Emploi du temps'],
+      ['attendance', Users, 'Absences'],
+      ['grades', ClipboardList, 'Gérer les notes'],
+      ['rooms', DoorOpen, 'Salles d’étude'],
+      ['mine', CalendarCheck, 'Mes réservations'],
+    ]
+  }
+  if (role === 'ADMINISTRATEUR') {
+    return [
+      ['dashboard', LayoutDashboard, 'Tableau de bord'],
+      ['week', CalendarDays, 'Emploi du temps'],
+      ['exams', GraduationCap, 'Examens'],
+      ['students', Users, 'Étudiants'],
+      ['announcements', Megaphone, 'Annonces'],
+      ['meetings', CalendarClock, 'Réunions'],
+    ]
+  }
+  return [['dashboard', LayoutDashboard, 'Tableau de bord']]
 }
 
 function Portal({ user, page, navigate }) {
@@ -41,16 +63,19 @@ function Portal({ user, page, navigate }) {
   async function logout() {
     try {
       await request('/logout', { method: 'POST' })
-      location.replace('/')
+      location.replace('/campus')
     } catch (error) {
       setLogoutError(error.message)
     }
   }
 
   const navigation = navigationFor(user.role)
-  const title = navigation.find(([key]) => key === page)[2]
+  const title = navigation.find(([key]) => key === page)?.[2] || 'Tableau de bord'
   const showRooms = page === 'mine' || page === 'rooms'
-  const rooms = useResource('/api/v1/rooms', { interval: 60000, refreshKey: showRooms })
+  const rooms = useResource(
+    user.role === 'ETUDIANT' ? null : '/api/v1/rooms',
+    { interval: 60000, refreshKey: showRooms },
+  )
   const mine = rooms.data ? upcomingBookings(rooms.data) : []
 
   useEffect(() => {
@@ -122,6 +147,10 @@ function Portal({ user, page, navigate }) {
           />
         )}
         {page === 'grades' && <Grades teacher={user.role === 'PROFESSEUR'} />}
+        {page === 'exams' && <Exams />}
+        {['students', 'announcements', 'meetings'].includes(page) && (
+          <Admin section={page} />
+        )}
         {showRooms &&
           (rooms.data ? (
             <Rooms

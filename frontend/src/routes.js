@@ -5,21 +5,24 @@ export const routes = {
   grades: '/notes',
   rooms: '/salles',
   mine: '/reservations',
+  exams: '/examens',
+  students: '/etudiants',
+  announcements: '/annonces',
+  meetings: '/reunions',
 }
 
-const legacy = new Map([
-  ['#notes', 'grades'],
-  ['#absences', 'attendance'],
-])
-
 export function isPublicPage({ pathname, hash }) {
-  return (pathname === '/' || pathname === '/index.html') && !legacy.has(hash)
+  return false
 }
 
 export function resolvePage({ pathname, hash }, role) {
   const path = pathname.replace(/\/$/, '')
-  const page = legacy.get(hash) || Object.keys(routes).find((key) => routes[key] === path)
-  if (page === 'attendance' && role !== 'PROFESSEUR') return 'week'
-  if (page === 'grades' && role === 'ADMINISTRATEUR') return 'week'
-  return page || 'dashboard'
+  const page = Object.keys(routes).find((key) => routes[key] === path) || 'dashboard'
+
+  const allowed = {
+    ETUDIANT: ['dashboard', 'week', 'exams'],
+    PROFESSEUR: ['dashboard', 'week', 'attendance', 'grades', 'rooms', 'mine'],
+    ADMINISTRATEUR: ['dashboard', 'week', 'exams', 'students', 'announcements', 'meetings'],
+  }
+  return (allowed[role] || ['dashboard']).includes(page) ? page : 'dashboard'
 }
