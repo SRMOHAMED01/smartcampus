@@ -1,0 +1,4 @@
+---
+application: smartcampus
+accueil: Bienvenue sur SmartCampus
+app_secret: "{{ vault_app_secret }}"

@@ -1,0 +1,4 @@
+[web]
+%{ for nom, ports in noeuds ~}
+${nom} ansible_host=127.0.0.1 ansible_port=${ports.ssh} ansible_user=deploy
+%{ endfor ~}

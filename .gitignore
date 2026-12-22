@@ -26,3 +26,5 @@ tfplan*
 *.tfvars
 *.tfvars.json
 crash.log
+/ansible/hosts.ini
+.vault_pass
