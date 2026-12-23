@@ -4,7 +4,6 @@ metadata:
   name: smartcampus-api
   namespace: smartcampus
 spec:
-  # Sessions are in memory. Avoid routing a login to another JVM.
   replicas: 1
   strategy:
     type: Recreate

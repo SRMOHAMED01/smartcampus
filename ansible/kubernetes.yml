@@ -1,0 +1,44 @@
+---
+- name: Deploy SmartCampus and verify Kubernetes readiness
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    context: "{{ lookup('env', 'TF_VAR_context') }}"
+    state_file: "{{ lookup('env', 'CAMPUS_TF_STATE') }}"
+    config_file: "{{ lookup('env', 'TF_VAR_kubeconfig') or '~/.kube/config' | expanduser }}"
+  tasks:
+    - name: Check deployment inputs
+      ansible.builtin.assert:
+        that:
+          - context | length > 0
+          - state_file is match('^/')
+          - lookup('env', 'TF_VAR_image') | length > 0
+        fail_msg: Set TF_VAR_context, TF_VAR_image and an absolute CAMPUS_TF_STATE path.
+
+    - name: Initialize Terraform with persistent state
+      ansible.builtin.command:
+        argv: [terraform, init, -input=false, "-backend-config=path={{ state_file }}"]
+        chdir: "{{ playbook_dir }}/../terraform"
+      changed_when: false
+
+    - name: Plan deployment
+      ansible.builtin.command:
+        argv: [terraform, plan, -input=false, -detailed-exitcode, -out=campus.tfplan]
+        chdir: "{{ playbook_dir }}/../terraform"
+      register: plan
+      failed_when: plan.rc not in [0, 2]
+      changed_when: false
+
+    - name: Apply planned changes
+      ansible.builtin.command:
+        argv: [terraform, apply, -input=false, campus.tfplan]
+        chdir: "{{ playbook_dir }}/../terraform"
+      when: plan.rc == 2
+      changed_when: true
+
+    - name: Wait for database and API readiness
+      ansible.builtin.command:
+        argv: [kubectl, --kubeconfig, "{{ config_file | expanduser }}", --context, "{{ context }}", -n, smartcampus, rollout, status, "deployment/{{ item }}", --timeout=180s]
+      loop: [postgres, smartcampus-api]
+      changed_when: false

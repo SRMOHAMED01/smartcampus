@@ -110,10 +110,10 @@ Les requêtes sous `/api/v1/` exigent le cookie `SESSIONID`. Pour les écritures
 | `AuthController` | `GET /api/v1/session` | Identifiant, nom, rôle, filière, groupe et heure du campus. |
 | `AuthController` | `GET /logout` | Invalide la session, efface le cookie et redirige vers `/`. |
 | `DashboardController` | `GET /api/v1/dashboard` | Annonces, cours et examens selon le rôle. Les professeurs et administrateurs ont accès aux réunions. Seul l’administrateur reçoit la liste des utilisateurs. |
-| `AttendanceController` | `GET /api/v1/week/{offset}` | Planning de la semaine courante avec `0`, de la précédente avec `-1` ou de la suivante avec `1`. |
-| `AttendanceController` | `POST /api/v1/attendance` | Appel du professeur avec `session`, `student`, `date` au format AAAA-MM-JJ et `status` parmi `Présent`, `Absent` et `Justifié`. |
-| `GradeController` | `GET /api/v1/grades` | Notes et absences cumulées par cours pour le professeur ou l’étudiant. |
-| `GradeController` | `POST /api/v1/grades` | Le professeur envoie `course`, `student`, `cc`, `tp`, `exam` et `result`. Chaque note, y compris la finale saisie manuellement, doit être comprise entre 0 et 20 avec deux décimales au maximum. |
+| `AcademicController` | `GET /api/v1/week/{offset}` | Planning de la semaine courante avec `0`, de la précédente avec `-1` ou de la suivante avec `1`. |
+| `AcademicController` | `POST /api/v1/attendance` | Appel du professeur avec `session`, `student`, `date` au format AAAA-MM-JJ et `status` parmi `Présent`, `Absent` et `Justifié`. |
+| `AcademicController` | `GET /api/v1/grades` | Notes et absences cumulées par cours pour le professeur ou l’étudiant. |
+| `AcademicController` | `POST /api/v1/grades` | Le professeur envoie `course`, `student`, `cc`, `tp`, `exam` et `result`. Chaque note, y compris la finale saisie manuellement, doit être comprise entre 0 et 20 avec deux décimales au maximum. |
 | `RoomController` | `GET /api/v1/rooms` | Horloge, catalogue et créneaux réservés. Seul le propriétaire reçoit l’identifiant de sa réservation. |
 | `RoomController` | `POST /api/v1/bookings` | `room` et `hour` entiers, `day` au format AAAA-MM-JJ. Création 201, créneau invalide 400, salle inconnue 404, conflit 409. |
 | `RoomController` | `DELETE /api/v1/bookings/{id}` | Annulation par le propriétaire avant le début du créneau. Retourne 200 ou 404. |
@@ -126,8 +126,8 @@ Les erreurs de l’API renvoient un objet JSON, par exemple `{"status":404,"mess
 - Les séances se répètent chaque semaine sans calendrier de vacances. La table `inscriptions` détermine les étudiants du cours. Une séance avec groupe ne concerne que les inscrits de ce groupe. Le professeur renseigne l’appel dès le début de la séance. Chaque sélection est enregistrée immédiatement. Les étudiants ne voient que leur statut.
 - Les six salles d’étude sont distinctes des salles de cours. Les réservations durent une heure, entre 8 h et 18 h, aujourd’hui et les six jours suivants à l’heure de Casablanca. PostgreSQL empêche deux réservations simultanées pour la même salle ou le même utilisateur. L’interface actualise les disponibilités chaque minute.
 - Les comptes et les affectations sont fictifs. Les 65 fiches de [faculty.json](frontend/src/faculty.json) proviennent de l’[annuaire public de l’ENSAK](http://ensak.usms.ac.ma/ensak/professeurs-ensak-2/) relevé le 12 décembre 2026. Elles ne créent aucun compte et ne se synchronisent pas automatiquement. Consultez aussi les [horaires officiels](http://ensak.usms.ac.ma/ensak/emplois-du-temps/) et le [cycle ingénieur](http://ensak.usms.ac.ma/ensak/cycle-ingenieur/).
-- Les sessions restent en mémoire, expirent après quatre heures et disparaissent au redémarrage. Les comptes de démonstration utilisent des mots de passe en clair. Réservez cette configuration à un environnement de test isolé. Avant toute exposition publique, remplacez ces comptes, stockez les mots de passe sous forme d’empreintes adaptées et activez HTTPS avec `COOKIE_SECURE=true`.
+- Spring Session conserve les sessions dans PostgreSQL avec un délai d’inactivité de quatre heures. Les mots de passe sont stockés avec BCrypt. Les identifiants de démonstration sont publics.
 
 ## Livraison
 
-Le [Dockerfile](Dockerfile) exécute les tests React et Java, puis embarque le frontend et le pilote JDBC dans le JAR. [Jenkins](Jenkinsfile) construit une image par numéro de build, déploie avec Compose, vérifie l’accueil et la disponibilité de la base et archive le JAR. Le [guide Kubernetes et Terraform](k8s/README.md) décrit le déploiement sur un cluster existant.
+Le [Dockerfile](Dockerfile) exécute les tests React et Java et embarque le frontend dans le JAR. [Jenkins](Jenkinsfile) construit une image par build et archive le JAR. Le paramètre `DEPLOY_TARGET` sélectionne Compose ou le déploiement Kubernetes piloté par Ansible et Terraform. Les prérequis figurent dans le [guide Kubernetes et Terraform](k8s/README.md).

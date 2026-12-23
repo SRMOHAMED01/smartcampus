@@ -56,4 +56,19 @@ kubectl -n smartcampus get pods,svc,pvc
 kubectl -n smartcampus port-forward svc/smartcampus-api 8080:80
 ```
 
-Ouvrez [l’application](http://localhost:8080/) et [la sonde de disponibilité](http://localhost:8080/ready). Le serveur Java reste sur un seul réplica car les sessions résident dans la JVM. La stratégie Recreate implique une brève interruption pendant les mises à jour. Pour passer à plusieurs réplicas, prévoyez des sessions partagées. Utilisez un nouveau tag à chaque mise à jour de l’image.
+Ouvrez [l’application](http://localhost:8080/) et [la sonde de disponibilité](http://localhost:8080/ready). Spring Session stocke les sessions dans PostgreSQL. Le déploiement utilise un réplica et la stratégie Recreate implique une brève interruption pendant les mises à jour.
+
+## Déploiement depuis Jenkins
+
+Préparez le namespace et le Secret comme indiqué plus haut. Sur l’agent Linux, installez Docker avec Compose, Terraform, Ansible et kubectl. Configurez les accès au registre pour Docker et pour le cluster. Définissez les variables suivantes dans la configuration du job.
+
+| Variable | Exemple |
+| --- | --- |
+| CAMPUS_IMAGE_REPOSITORY | registry.example.org/campus/smartcampus |
+| TF_VAR_context | campus-demo |
+| TF_VAR_kubeconfig | /etc/jenkins/campus-kubeconfig |
+| CAMPUS_TF_STATE | /var/lib/jenkins/campus-demo/terraform.tfstate |
+
+Le répertoire parent de l’état doit être accessible en écriture et persister entre les builds sur tous les agents affectés au job. Réservez un fichier par installation. Pour reprendre une installation Terraform existante, indiquez le chemin de son état actuel.
+
+Sélectionnez `kubernetes` pour le paramètre `DEPLOY_TARGET`. Jenkins publie l’image avec le numéro du build. Le playbook `ansible/kubernetes.yml` applique le plan Terraform et attend la disponibilité de PostgreSQL et de l’API. Le choix par défaut `compose` déploie sur l’agent.

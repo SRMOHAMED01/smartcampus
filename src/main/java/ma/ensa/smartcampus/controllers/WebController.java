@@ -5,10 +5,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class WebController {
-    @GetMapping({"/", "/login", "/campus", "/campus/", "/connexion", "/connexion/",
-            "/emploi-du-temps", "/emploi-du-temps/", "/absences", "/absences/",
-            "/notes", "/notes/", "/salles", "/salles/", "/reservations", "/reservations/",
-            "/dashboard/etudiant", "/dashboard/professeur", "/dashboard/admin"})
+    @GetMapping("/")
+    public String root() {
+        return "redirect:/campus";
+    }
+
+    @GetMapping({"/campus", "/campus/",
+            "/emploi-du-temps", "/emploi-du-temps/", "/examens", "/examens/",
+            "/absences", "/absences/", "/notes", "/notes/",
+            "/salles", "/salles/", "/reservations", "/reservations/",
+            "/etudiants", "/annonces", "/reunions"})
     public String index() {
         return "forward:/index.html";
     }

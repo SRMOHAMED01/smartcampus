@@ -30,15 +30,14 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/csrf").permitAll()
-                        .requestMatchers("/dashboard/admin").hasRole("ADMINISTRATEUR")
-                        .requestMatchers("/dashboard/etudiant").hasRole("ETUDIANT")
-                        .requestMatchers("/dashboard/professeur").hasRole("PROFESSEUR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades")
                             .hasRole("PROFESSEUR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/rooms").hasAnyRole("PROFESSEUR", "ADMINISTRATEUR")
+                        .requestMatchers("/api/v1/bookings/**").hasRole("PROFESSEUR")
                         .requestMatchers("/api/v1/grades").hasAnyRole("ETUDIANT", "PROFESSEUR")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
-                .formLogin(login -> login.loginPage("/login").loginProcessingUrl("/login")
+                .formLogin(login -> login.loginPage("/campus").loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .successHandler((req, res, auth) -> res.setStatus(204))
                         .failureHandler((req, res, ex) -> {
