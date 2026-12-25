@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="phase5-room-booking-columns" author="smartcampus">
+        <addColumn tableName="room_bookings">
+            <column name="end_hour" type="INTEGER"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="APPROVED"/>
+            <column name="group_size" type="INTEGER" defaultValueNumeric="1"/>
+            <column name="rejection_reason" type="TEXT"/>
+        </addColumn>
+        <sql>UPDATE room_bookings SET end_hour = start_hour + 1 WHERE end_hour IS NULL</sql>
+        <sql>UPDATE room_bookings SET status = 'APPROVED' WHERE status IS NULL</sql>
+        <addNotNullConstraint tableName="room_bookings" columnName="end_hour" columnDataType="INTEGER"/>
+        <addNotNullConstraint tableName="room_bookings" columnName="status" columnDataType="VARCHAR(20)"/>
+        <addNotNullConstraint tableName="room_bookings" columnName="group_size" columnDataType="INTEGER"/>
+    </changeSet>
+    <changeSet id="phase5-drop-room-unique-constraints" author="smartcampus">
+        <sql>ALTER TABLE room_bookings DROP CONSTRAINT IF EXISTS room_bookings_room_id_day_start_hour_key</sql>
+        <sql>ALTER TABLE room_bookings DROP CONSTRAINT IF EXISTS room_bookings_user_id_day_start_hour_key</sql>
+    </changeSet>
+    <changeSet id="phase5-room-bookable" author="smartcampus">
+        <addColumn tableName="study_rooms">
+            <column name="bookable" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="phase5-blocked-days" author="smartcampus">
+        <createTable tableName="calendar_blocked_days">
+            <column name="day" type="DATE"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="reason" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="phase5-room-settings" author="smartcampus">
+        <insert tableName="settings"><column name="setting_key" value="room_booking_open"/><column name="value" value="8"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="room_booking_close"/><column name="value" value="18"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="room_booking_days"/><column name="value" value="7"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="room_booking_min_notice_hours"/><column name="value" value="24"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="room_booking_max_duration_hours"/><column name="value" value="2"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="room_booking_max_active"/><column name="value" value="2"/></insert>
+    </changeSet>
+</databaseChangeLog>

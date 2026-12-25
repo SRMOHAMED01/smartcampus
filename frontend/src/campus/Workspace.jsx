@@ -53,6 +53,7 @@ function navigationFor(role) {
       ['students', Users, 'Étudiants'],
       ['announcements', Megaphone, 'Annonces'],
       ['meetings', CalendarClock, 'Réunions'],
+      ['roomBookings', DoorOpen, 'Réservations de salles'],
     ]
   }
   return [['dashboard', LayoutDashboard, 'Tableau de bord']]
@@ -148,7 +149,7 @@ function Portal({ user, page, navigate }) {
         )}
         {page === 'grades' && <Grades teacher={user.role === 'PROFESSEUR'} />}
         {page === 'exams' && <Exams />}
-        {['students', 'announcements', 'meetings'].includes(page) && (
+        {['students', 'announcements', 'meetings', 'roomBookings'].includes(page) && (
           <Admin section={page} />
         )}
         {showRooms &&

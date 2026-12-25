@@ -1,16 +1,30 @@
 package ma.ensa.smartcampus.dto;
 
-import ma.ensa.smartcampus.model.Role;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import ma.ensa.smartcampus.model.RoleEnum;
 import java.time.LocalDate;
 import java.util.List;
 
-public record Dashboard(List<News> announcements, List<Subject> courses, List<ExamInfo> exams,
-                        List<MeetingInfo> meetings, List<Account> users) {
-    public record News(int id, String titre, String contenu, String cible, LocalDate date, String auteur) {}
-    public record Subject(int id, String code, String intitule, String filiere, String semestre, String prof) {}
-    public record ExamInfo(int id, String intitule, String code, String type, LocalDate date, String debut,
-                           String fin, String salle, String filiere, String groupe) {}
-    public record MeetingInfo(int id, String titre, String description, String participants, LocalDate date,
-                              String debut, String fin, String salle, String prof) {}
-    public record Account(int id, String name, String email, Role role, String filiere, String groupe) {}
+@Data @NoArgsConstructor @AllArgsConstructor
+public class Dashboard {
+    private List<News> announcements;
+    private List<Subject> courses;
+    private List<ExamInfo> exams;
+    private List<MeetingInfo> meetings;
+    private List<Account> users;
+
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class News { private int id; private String titre; private String contenu; private String cible; private LocalDate date; private String auteur; }
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class Subject { private int id; private String code; private String intitule; private String filiere; private String semestre; private String prof;
+        public int id() { return id; }
+    }
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class ExamInfo { private int id; private String intitule; private String code; private String type; private LocalDate date; private String debut; private String fin; private String salle; private String filiere; private String groupe; }
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class MeetingInfo { private int id; private String titre; private String description; private String participants; private LocalDate date; private String debut; private String fin; private String salle; private String prof; }
+    @Data @NoArgsConstructor @AllArgsConstructor
+    public static class Account { private int id; private String name; private String email; private RoleEnum role; private String filiere; private String groupe; }
 }

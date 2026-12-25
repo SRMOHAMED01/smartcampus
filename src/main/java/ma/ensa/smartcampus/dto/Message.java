@@ -1,3 +1,12 @@
 package ma.ensa.smartcampus.dto;
 
-public record Message(String message) {}
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Message {
+    private String message;
+}

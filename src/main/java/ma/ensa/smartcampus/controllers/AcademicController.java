@@ -1,61 +1,63 @@
 package ma.ensa.smartcampus.controllers;
 
 import lombok.RequiredArgsConstructor;
-import ma.ensa.smartcampus.academics.AttendanceRepository;
-import ma.ensa.smartcampus.academics.GradeRepository;
+import jakarta.validation.Valid;
+import ma.ensa.smartcampus.dto.AttendanceRequest;
+import ma.ensa.smartcampus.dto.AcademicAbsenceResponse;
+import ma.ensa.smartcampus.dto.AcademicGradeEntryResponse;
+import ma.ensa.smartcampus.dto.AcademicWeekEntryResponse;
+import ma.ensa.smartcampus.dto.GradeCorrectionRequest;
+import ma.ensa.smartcampus.dto.GradeRequest;
 import ma.ensa.smartcampus.dto.Message;
-import ma.ensa.smartcampus.exception.ApiException;
 import ma.ensa.smartcampus.security.CampusPrincipal;
+import ma.ensa.smartcampus.services.AcademicService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class AcademicController {
-    private final AttendanceRepository attendance;
-    private final GradeRepository grades;
-    private final Clock clock;
+    private final AcademicService academics;
 
     @GetMapping("/week/{offset}")
-    public List<Map<String, Object>> week(@AuthenticationPrincipal CampusPrincipal user, @PathVariable int offset) {
-        if (offset < -52 || offset > 52) throw ApiException.invalid("Semaine hors limites.");
-        return attendance.week(user.getId(), LocalDate.now(clock).plusWeeks(offset));
+    public List<AcademicWeekEntryResponse> week(@AuthenticationPrincipal CampusPrincipal user, @PathVariable int offset) {
+        return academics.week(user, offset);
     }
 
     @PostMapping("/attendance")
-    public Message mark(@AuthenticationPrincipal CampusPrincipal teacher, @RequestBody AttendanceRepository.Mark mark) {
-        if (mark.date() == null || mark.date().getYear() < 1 || mark.date().isAfter(LocalDate.now(clock))
-                || mark.status() == null || !Set.of("Présent", "Absent", "Justifié").contains(mark.status())
-                || !attendance.save(teacher.getId(), mark)) {
-            throw ApiException.invalid("Vérifiez la séance, la date et l’inscription de l’étudiant.");
-        }
-        return new Message("Présence enregistrée.");
+    public Message mark(@AuthenticationPrincipal CampusPrincipal teacher,
+                        @Valid @RequestBody AttendanceRequest request) {
+        return academics.saveAttendance(teacher, request);
     }
 
     @GetMapping("/grades")
-    public List<GradeRepository.Entry> list(@AuthenticationPrincipal CampusPrincipal user) {
-        return grades.read(user.getId());
+    public List<AcademicGradeEntryResponse> list(@AuthenticationPrincipal CampusPrincipal user) {
+        return academics.grades(user);
     }
 
     @PostMapping("/grades")
-    public Message save(@AuthenticationPrincipal CampusPrincipal teacher, @RequestBody GradeRepository.Grades entry) {
-        if (!valid(entry.cc()) || !valid(entry.tp()) || !valid(entry.exam()) || !valid(entry.result())) {
-            throw ApiException.invalid("Saisissez quatre notes de 0 à 20 avec deux décimales au maximum.");
-        }
-        if (!grades.save(teacher.getId(), entry)) throw ApiException.invalid("Vérifiez le cours et l’inscription.");
-        return new Message("Notes enregistrées.");
+    public Message save(@AuthenticationPrincipal CampusPrincipal teacher,
+                        @Valid @RequestBody GradeRequest request) {
+        return academics.saveGrade(teacher, request);
     }
 
-    private static boolean valid(BigDecimal value) {
-        return value != null && value.signum() >= 0 && value.compareTo(BigDecimal.valueOf(20)) <= 0
-                && value.scale() <= 2 && value.scale() >= -2;
+    @PostMapping("/grades/publish/{course}/{student}")
+    public Message publish(@AuthenticationPrincipal CampusPrincipal teacher,
+                           @PathVariable int course, @PathVariable int student) {
+        return academics.publishGrade(teacher, course, student);
+    }
+
+    @PostMapping("/grades/correct")
+    public Message correct(@AuthenticationPrincipal CampusPrincipal teacher,
+                           @Valid @RequestBody GradeCorrectionRequest request) {
+        return academics.correctGrade(teacher, request);
+    }
+
+    @GetMapping("/absences")
+    public List<AcademicAbsenceResponse> absences(@AuthenticationPrincipal CampusPrincipal user) {
+        return academics.absences(user);
     }
 }

@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/csrf").permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades")
                             .hasRole("PROFESSEUR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/rooms").hasAnyRole("PROFESSEUR", "ADMINISTRATEUR")

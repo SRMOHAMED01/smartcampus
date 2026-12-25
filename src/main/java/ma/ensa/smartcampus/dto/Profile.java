@@ -1,6 +1,20 @@
 package ma.ensa.smartcampus.dto;
 
-import ma.ensa.smartcampus.model.Role;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import ma.ensa.smartcampus.model.RoleEnum;
+
 import java.time.LocalDateTime;
 
-public record Profile(int id, String name, Role role, String program, String group, LocalDateTime now) {}
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Profile {
+    private int id;
+    private String name;
+    private RoleEnum role;
+    private String program;
+    private String group;
+    private LocalDateTime now;
+}

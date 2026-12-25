@@ -1,7 +1,7 @@
 package ma.ensa.smartcampus.security;
 
 import lombok.Getter;
-import ma.ensa.smartcampus.model.Role;
+import ma.ensa.smartcampus.model.RoleEnum;
 import ma.ensa.smartcampus.model.User;
 import org.springframework.security.core.authority.AuthorityUtils;
 
@@ -10,7 +10,7 @@ public final class CampusPrincipal extends org.springframework.security.core.use
     private static final long serialVersionUID = 1L;
     private final int id;
     private final String name;
-    private final Role role;
+    private final RoleEnum role;
     private final String program;
     private final String group;
 

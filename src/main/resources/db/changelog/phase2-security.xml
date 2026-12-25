@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="phase2-user-security-columns" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="users" columnName="failed_attempts"/></not>
+        </preConditions>
+        <addColumn tableName="users">
+            <column name="failed_attempts" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked_until" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="phase2-settings-table" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="settings"/></not>
+        </preConditions>
+        <createTable tableName="settings">
+            <column name="setting_key" type="VARCHAR(100)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="value" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="phase2-security-settings" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM settings WHERE setting_key = 'failed_login_attempt_limit'</sqlCheck>
+        </preConditions>
+        <insert tableName="settings">
+            <column name="setting_key" value="failed_login_attempt_limit"/>
+            <column name="value" value="5"/>
+        </insert>
+    </changeSet>
+    <changeSet id="phase2-lock-settings" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM settings WHERE setting_key = 'account_lock_minutes'</sqlCheck>
+        </preConditions>
+        <insert tableName="settings">
+            <column name="setting_key" value="account_lock_minutes"/>
+            <column name="value" value="15"/>
+        </insert>
+    </changeSet>
+    <changeSet id="phase2-password-policy-settings" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM settings WHERE setting_key = 'password_min_length'</sqlCheck>
+        </preConditions>
+        <insert tableName="settings">
+            <column name="setting_key" value="password_min_length"/>
+            <column name="value" value="10"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="phase2-hash-legacy-passwords" author="smartcampus">
+        <customChange class="db.liquibase.HashPlaintextPasswordsChange"/>
+    </changeSet>
+</databaseChangeLog>

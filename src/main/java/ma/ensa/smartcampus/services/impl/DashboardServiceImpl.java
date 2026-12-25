@@ -26,9 +26,9 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public Dashboard load(CampusPrincipal user) {
-        boolean admin = user.getRole() == Role.ADMINISTRATEUR;
-        boolean student = user.getRole() == Role.ETUDIANT;
-        var subjects = courses.visible(admin, user.getRole() == Role.PROFESSEUR ? user.getId() : null,
+        boolean admin = user.getRole() == RoleEnum.ADMINISTRATEUR;
+        boolean student = user.getRole() == RoleEnum.ETUDIANT;
+        var subjects = courses.visible(admin, user.getRole() == RoleEnum.PROFESSEUR ? user.getId() : null,
                         student ? user.getId() : null).stream()
                 .map(c -> new Subject(c.getId(), c.getCode(), c.getIntitule(), c.getFiliere(),
                         c.getSemestre(), name(c.getTeacher())))

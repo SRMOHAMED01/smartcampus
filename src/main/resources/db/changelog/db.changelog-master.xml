@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="phase2-security.xml" relativeToChangelogFile="true"/>
+    <include file="phase3-grades.xml" relativeToChangelogFile="true"/>
+    <include file="phase4-notifications.xml" relativeToChangelogFile="true"/>
+    <include file="phase5-room-approval.xml" relativeToChangelogFile="true"/>
+    <include file="phase6-role-constraints.xml" relativeToChangelogFile="true"/>
+    <include file="phase7-admin.xml" relativeToChangelogFile="true"/>
+</databaseChangeLog>

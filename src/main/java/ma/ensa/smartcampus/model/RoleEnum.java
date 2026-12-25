@@ -1,5 +1,5 @@
 package ma.ensa.smartcampus.model;
 
-public enum Role {
+public enum RoleEnum {
     ETUDIANT, PROFESSEUR, ADMINISTRATEUR
 }

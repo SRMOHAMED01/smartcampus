@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="phase3-notes-published" author="smartcampus">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="notes" columnName="published"/></not>
+        </preConditions>
+        <addColumn tableName="notes">
+            <column name="published" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="phase3-publish-existing-demo-grades" author="smartcampus">
+        <update tableName="notes">
+            <column name="published" valueBoolean="true"/>
+            <where>note_cc IS NOT NULL OR note_tp IS NOT NULL OR note_examen IS NOT NULL OR note_finale IS NOT NULL</where>
+        </update>
+    </changeSet>
+    <changeSet id="phase3-grade-settings" author="smartcampus">
+        <insert tableName="settings"><column name="setting_key" value="grade_scale"/><column name="value" value="20"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="grade_weight_cc"/><column name="value" value="25"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="grade_weight_tp"/><column name="value" value="25"/></insert>
+        <insert tableName="settings"><column name="setting_key" value="grade_weight_exam"/><column name="value" value="50"/></insert>
+    </changeSet>
+</databaseChangeLog>

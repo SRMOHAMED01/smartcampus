@@ -9,6 +9,7 @@ export const routes = {
   students: '/etudiants',
   announcements: '/annonces',
   meetings: '/reunions',
+  roomBookings: '/reservations-salles',
 }
 
 export function isPublicPage({ pathname, hash }) {
@@ -22,7 +23,7 @@ export function resolvePage({ pathname, hash }, role) {
   const allowed = {
     ETUDIANT: ['dashboard', 'week', 'exams'],
     PROFESSEUR: ['dashboard', 'week', 'attendance', 'grades', 'rooms', 'mine'],
-    ADMINISTRATEUR: ['dashboard', 'week', 'exams', 'students', 'announcements', 'meetings'],
+    ADMINISTRATEUR: ['dashboard', 'week', 'exams', 'students', 'announcements', 'meetings', 'roomBookings'],
   }
   return (allowed[role] || ['dashboard']).includes(page) ? page : 'dashboard'
 }

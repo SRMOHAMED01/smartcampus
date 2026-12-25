@@ -2,6 +2,7 @@ package ma.ensa.smartcampus.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
@@ -9,6 +10,7 @@ import java.time.LocalDate;
         @UniqueConstraint(columnNames = {"room_id", "day", "start_hour"}),
         @UniqueConstraint(columnNames = {"user_id", "day", "start_hour"})})
 @Getter
+@Setter
 public class Booking {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -16,6 +18,11 @@ public class Booking {
     private int userId;
     private LocalDate day;
     private int startHour;
+    private int endHour;
+    private int groupSize = 1;
+    @Enumerated(EnumType.STRING)
+    private BookingStatus status = BookingStatus.PENDING;
+    private String rejectionReason;
 
     protected Booking() {}
 
@@ -24,5 +31,20 @@ public class Booking {
         this.userId = userId;
         this.day = day;
         this.startHour = startHour;
+        this.endHour = startHour + 1;
+    }
+
+    public void approve() {
+        status = BookingStatus.APPROVED;
+        rejectionReason = null;
+    }
+
+    public void reject(String reason) {
+        status = BookingStatus.REJECTED;
+        rejectionReason = reason;
+    }
+
+    public void expire() {
+        status = BookingStatus.EXPIRED;
     }
 }

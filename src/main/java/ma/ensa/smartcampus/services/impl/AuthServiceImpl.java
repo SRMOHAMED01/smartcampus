@@ -1,6 +1,7 @@
 package ma.ensa.smartcampus.services.impl;
 
 import lombok.RequiredArgsConstructor;
+import ma.ensa.smartcampus.mappers.DtoMapper;
 import ma.ensa.smartcampus.dto.Profile;
 import ma.ensa.smartcampus.repositories.UserRepository;
 import ma.ensa.smartcampus.security.CampusPrincipal;
@@ -18,6 +19,7 @@ import java.util.Locale;
 public class AuthServiceImpl implements AuthService {
     private final UserRepository users;
     private final Clock clock;
+    private final DtoMapper dtoMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -34,7 +36,6 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Profile profile(CampusPrincipal user) {
-        return new Profile(user.getId(), user.getName(), user.getRole(), user.getProgram(),
-                user.getGroup(), LocalDateTime.now(clock));
+        return dtoMapper.toProfile(user, LocalDateTime.now(clock));
     }
 }

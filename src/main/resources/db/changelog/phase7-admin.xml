@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="phase7-user-active" author="smartcampus">
+        <addColumn tableName="users">
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="phase7-program-groups-academic" author="smartcampus">
+        <createTable tableName="academic_years">
+            <column name="id" type="INTEGER" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="VARCHAR(30)"><constraints nullable="false" unique="true"/></column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="semesters">
+            <column name="id" type="INTEGER" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="academic_year_id" type="INTEGER"><constraints nullable="false"/></column>
+            <column name="name" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="programs">
+            <column name="id" type="INTEGER" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="VARCHAR(100)"><constraints nullable="false" unique="true"/></column>
+        </createTable>
+        <createTable tableName="student_groups">
+            <column name="id" type="INTEGER" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="program_id" type="INTEGER"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+    <changeSet id="phase7-audit-log" author="smartcampus">
+        <createTable tableName="audit_log">
+            <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="actor_id" type="INTEGER"/>
+            <column name="action" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="entity_type" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="entity_id" type="VARCHAR(100)"/>
+            <column name="details" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
