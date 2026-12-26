@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import campus from '../assets/campus.webp'
 import Brand from '../shared/Brand'
 import { request } from '../shared/api'
@@ -33,14 +33,12 @@ export default function Login({ refresh, expired }) {
       <section>
         <div className="login-top">
           <Brand />
-          <a href="/" className="text-link">
-            <ArrowLeft /> Accueil
-          </a>
+          <strong className="wordmark">SmartCampus</strong>
         </div>
         <form onSubmit={login}>
-          <span className="kicker">Mon espace</span>
-          <h1>Bienvenue</h1>
-          <p>Connectez-vous avec votre compte universitaire pour accéder à SmartCampus.</p>
+          <span className="kicker">Espace universitaire</span>
+          <h1>Bienvenue<span>.</span></h1>
+          <p>Utilisez votre adresse @usms.ac.ma pour vous connecter.</p>
           <label htmlFor="email">Adresse universitaire</label>
           <div className="input-icon">
             <Mail />
@@ -79,7 +77,12 @@ export default function Login({ refresh, expired }) {
         </form>
         <small>ENSA Khouribga · Université Sultan Moulay Slimane</small>
       </section>
-      <img className="login-art" src={campus} alt="" />
+      <figure className="campus-photo">
+        <img src={campus} alt="Campus de l’ENSA Khouribga" />
+        <figcaption>École nationale des<br />sciences appliquées
+          <small>Khouribga, Maroc</small>
+        </figcaption>
+      </figure>
     </main>
   )
 }

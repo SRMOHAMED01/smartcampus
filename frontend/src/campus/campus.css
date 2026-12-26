@@ -1,5 +1,4 @@
 .login {position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
-.login-art {height:100%;object-fit:cover;object-position:65% center;position:absolute;right:0;top:0;width:50%;min-height:650px}
 .login section {display:flex;flex-direction:column;justify-content:space-between;padding:40px 12%;gap:45px;min-height:650px}
 .login-top,.portal-top .wrap,.account,.page-title,.weekbar,.filters,.notice,.panel-title,.overview,.week-filter {display:flex;align-items:center;gap:14px}
 .login-top,.page-title,.overview {justify-content:space-between}
@@ -108,7 +107,6 @@ dialog .exit {position:absolute;right:18px;top:18px}
   .page-title>span {display:none}
   .login {display:block;min-height:100svh}
   .login section {padding:30px 6%;min-height:100svh}
-  .login-art {display:none}
   .dashboard-grid {grid-template-columns:1fr}
   .weekbar h2 {width:100%}
   .weekbar button {flex:1}
@@ -146,4 +144,64 @@ dialog .exit {position:absolute;right:18px;top:18px}
   .overview dt {font-size:.73rem}
   .overview h2 {font-size:1.7rem}
   .lesson label {flex-wrap:wrap}
+}
+.login {background:#faf9f5;padding:16px;grid-template-columns:47fr 53fr}
+.login section {padding:28px 10%;min-height:0;gap:36px}
+.login h1 {font-size:clamp(3rem,5vw,5rem);font-weight:500}
+.login h1 span {color:var(--gold)}
+.login .primary {justify-content:space-between;padding-inline:22px}
+.login section>small {text-align:left;border-top:1px solid var(--line);padding-top:16px}
+.wordmark {font-size:1rem;letter-spacing:-.04em;font-weight:750;color:var(--deep)}
+.campus-photo {margin:0;position:relative;overflow:hidden;border-radius:18px;background:var(--deep)}
+.campus-photo img {position:absolute;width:100%;height:100%;object-fit:cover;object-position:60% center}
+.campus-photo figcaption {position:absolute;inset:auto 0 0;padding:25% 7% 7%;background:linear-gradient(transparent,#062c31e8);color:white;font:500 clamp(2rem,3.7vw,4rem)/1.08 var(--serif);letter-spacing:-.035em}
+.campus-photo small {display:block;margin-top:20px;color:white;font:600 .8rem 'DM Sans';letter-spacing:.12em;text-transform:uppercase}
+.portal-top .wordmark {border-left:1px solid var(--line);padding-left:24px}
+.portal .account {margin-left:0}
+.notification-bell {position:relative;margin-left:auto}
+.notification-bell b {position:absolute;right:-6px;top:-6px;color:white;background:var(--red);border-radius:20px;padding:2px 6px;font-size:.72rem}
+.notification-dropdown {position:absolute;right:0;top:52px;width:min(365px,90vw);z-index:10;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 42px #102f3b20;max-height:65vh;overflow:auto}
+.notification-header,.notification-item {display:flex;padding:16px;gap:6px;width:100%;text-align:left;justify-content:space-between}
+.notification-header button,.form-dialog a,.portal article a {color:var(--teal);text-decoration:underline}
+.notification-item {flex-direction:column;border-top:1px solid var(--line)}
+.notification-item span {font-weight:400}
+.notification-item.unread {background:var(--mint)}
+.portal nav {flex-wrap:wrap;gap:0 22px}
+.portal nav a {padding:10px 0;font-size:.88rem}
+.portal .overview {background:linear-gradient(95deg,#063e3f 24%,#073c3ee3 65%,#073c3eba),url('../assets/campus.webp') center 52%/cover;padding-block:36px}
+.portal .overview h2 {font-size:clamp(1.8rem,3vw,2.7rem)}
+.portal .panel,.portal .lesson,.portal .gradeRow {border-radius:11px}
+.portal .record {grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
+.record:target {border-color:var(--teal)}
+.record>div+div,.gradeRow>div,.export-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.export-actions {display:inline-flex;margin:0 10px 16px 0}
+.portal :is(.lesson,.gradeRow,.export-actions,article,section)>button:not([class]),.portal :is(.lesson,.gradeRow) div>button:not([class]) {padding:8px 12px;background:white;border:1px solid var(--line);border-radius:8px;color:var(--teal);font-size:.88rem}
+.portal button:not([class]):hover:enabled {background:var(--mint)}
+.form-dialog,.gradeRow .form-dialog {padding:26px;max-height:88svh;overflow:auto;width:min(480px,92vw)}
+.form-dialog h2 {margin:0 0 20px}
+.form-dialog fieldset,.gradeRow .form-dialog fieldset {display:grid;grid-template-columns:1fr;min-width:0;gap:14px;border:0;padding:0}
+.form-dialog label,.gradeRow .form-dialog label {display:grid;gap:6px;text-align:left;min-width:0}
+.form-dialog input,.gradeRow .form-dialog input,.form-dialog select {width:100%;text-align:left}
+.form-dialog input[type=checkbox] {width:20px;min-height:20px}
+.form-dialog button,.form-dialog .primary {margin-top:14px}
+.csv-preview {overflow:auto;max-height:35vh}
+.csv-preview td {padding:6px;border-bottom:1px solid var(--line)}
+.booking-days {grid-template-columns:repeat(5,minmax(0,1fr))}
+.filters label {flex:1 1 135px}
+.portal [role=status]:not(.feedback) {color:var(--deep);padding-block:8px}
+.portal section+section {margin-top:24px}
+@media(max-width:850px) {
+  .login {display:flex;flex-direction:column;padding:0}
+  .login section {flex:1;padding:28px 7%;gap:28px}
+  .campus-photo {height:24svh;border-radius:0}
+  .campus-photo figcaption {font-size:1.55rem;padding:12% 7% 5%}
+  .campus-photo small {margin-top:8px;font-size:.68rem}
+  .portal-top .wordmark {display:none}
+  .portal nav {flex-wrap:nowrap}
+  .portal .record,.portal .lesson {grid-template-columns:1fr}
+  .notification-dropdown {position:fixed;top:65px;right:5vw}
+  .portal .overview {flex-wrap:wrap;gap:20px;padding:20px}
+  .overview dl {width:100%;justify-content:space-between;flex-wrap:wrap}
+  .portal .overview dl div {padding:0 4px;border:0}
+  .wrap {width:92%}
 }
