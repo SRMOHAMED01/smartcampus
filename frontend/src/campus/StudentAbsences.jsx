@@ -1,4 +1,6 @@
+import Exports from './Exports'
 import React, { useMemo, useState } from 'react'
+import Justifications from './Justifications'
 import Feedback from '../shared/Feedback'
 import { useResource } from '../shared/useResource'
 import { request } from '../shared/api'
@@ -26,6 +28,8 @@ export default function StudentAbsences() {
   if (!resource.data) return <Feedback {...resource} />
   return (
     <section className="week">
+      <Exports title="Absences" headers={['Module','Date','Statut']} rows={filtered.map(r => [r.title,r.date,r.status])} />
+      <Justifications key={notice} />
       <div className="weekbar">
         <h2>Mes absences</h2>
         <input type="search" aria-label="Rechercher un module" placeholder="Module"
@@ -48,7 +52,7 @@ export default function StudentAbsences() {
           <strong className="location">{entry.status}</strong>
           {entry.status === 'Absent' && (
             <JustificationForm session={entry.session} heldOn={entry.date}
-              onSubmitted={setNotice} />
+              onSubmitted={message => { setNotice(message); resource.reload() }} />
           )}
         </div>
       ))}

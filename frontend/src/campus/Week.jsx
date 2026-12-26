@@ -1,3 +1,5 @@
+import Exports from './Exports'
+import CsvImport from './CsvImport'
 import React, { useState } from 'react'
 import { ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
 import { request } from '../shared/api'
@@ -99,6 +101,9 @@ export default function Week({ role, now, attendance }) {
 
   return (
     <section className="week">
+      {attendance && role === 'PROFESSEUR' && <CsvImport kind="absences" refresh={week.reload} />}
+      <Exports title={attendance ? 'Absences' : 'Emploi du temps'} headers={['Cours','Date','Début','Fin','Salle','Étudiant','Statut']}
+        rows={sessions.flat().map(r => [r.intitule,r.date,r.debut,r.fin,r.salle,r.name,r.status])} />
       <div className="weekbar">
         <h2>Semaine du {dateLabel(weekStart(now, offset))}</h2>
         <button disabled={saving || offset <= -52} onClick={() => move(offset - 1)}>
