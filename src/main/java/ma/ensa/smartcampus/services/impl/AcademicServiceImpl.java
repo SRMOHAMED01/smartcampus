@@ -42,6 +42,7 @@ public class AcademicServiceImpl implements AcademicService {
             "JEUDI", 3, "VENDREDI", 4, "SAMEDI", 5);
 
     private final AcademicRepository academic;
+    private final ma.ensa.smartcampus.repositories.TimetableRepository timetable;
     private final SettingRepository settings;
     private final NotificationService notifications;
     private final AttendanceRiskRepository riskFlags;
@@ -141,8 +142,8 @@ public class AcademicServiceImpl implements AcademicService {
                 .minusDays((LocalDateTime.now(clock).getDayOfWeek().getValue() - 1) % 7)
                 .plusDays((long) offset * 7);
         List<WeekRow> rows = switch (user.getRole()) {
-            case PROFESSEUR -> academic.teacherWeek(user.getId());
-            case ETUDIANT -> academic.studentWeek(user.getId(), user.getGroup());
+            case PROFESSEUR -> academic.teacherWeek(user.getId(), monday, monday.plusDays(6));
+            case ETUDIANT -> academic.studentWeek(user.getId(), user.getGroup(), monday, monday.plusDays(6));
             case ADMINISTRATEUR -> academic.adminWeek();
         };
         List<AcademicWeekEntryResponse> result = new ArrayList<>();
@@ -179,6 +180,11 @@ public class AcademicServiceImpl implements AcademicService {
         }
         if (academic.attendanceOwnershipCount(request.session(), user.getId(), request.student()) == 0) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Cette présence ne vous appartient pas.");
+        }
+        var lesson = timetable.findById(request.session()).orElseThrow(() -> ApiException.invalid("Séance inconnue."));
+        if (request.date().getDayOfWeek().getValue() != DAYS.get(lesson.getJour()) + 1
+                || request.date().atTime(lesson.getHeureDebut()).isAfter(LocalDateTime.now(clock))) {
+            throw ApiException.invalid("La date doit correspondre à une séance commencée.");
         }
         academic.saveAttendance(request.session(), request.student(), request.date(), request.status());
         notifications.notify(request.student(), null, "ABSENCE_RECORDED",

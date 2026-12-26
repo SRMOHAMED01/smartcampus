@@ -71,7 +71,7 @@ public interface AcademicRepository extends JpaRepository<Course, Integer> {
     }
 
     @Query(value = """
-            SELECT edt.id AS session, c.id AS course, c.intitule AS title, a.held_on AS heldOn,
+            SELECT edt.id AS session, c.id AS course, c.intitule AS title, a.held_on AS "heldOn",
                    a.status, u.nom, u.prenom
             FROM attendance a
             JOIN emploi_du_temps edt ON edt.id = a.session_id
@@ -175,25 +175,27 @@ public interface AcademicRepository extends JpaRepository<Course, Integer> {
             FROM emploi_du_temps edt JOIN cours c ON c.id = edt.cours_id
             JOIN inscriptions i ON i.cours_id = c.id JOIN users u ON u.id = i.etudiant_id
             LEFT JOIN attendance a ON a.session_id = edt.id AND a.student_id = u.id
+              AND a.held_on BETWEEN :monday AND :sunday
             WHERE c.prof_id = :teacherId
               AND (edt.groupe IS NULL OR edt.groupe = u.groupe)
             ORDER BY edt.jour, edt.heure_debut, u.nom, u.prenom
             """, nativeQuery = true)
-    List<WeekRow> teacherWeek(@Param("teacherId") int teacherId);
+    List<WeekRow> teacherWeek(int teacherId, LocalDate monday, LocalDate sunday);
 
     @Query(value = """
             SELECT edt.id, edt.jour, edt.heure_debut, edt.heure_fin, edt.salle,
                    edt.type_seance, edt.groupe, c.intitule, c.filiere,
                    CONCAT(p.prenom, ' ', p.nom) AS prof, a.status,
-                   NULL AS student, NULL AS nom, NULL AS prenom, NULL AS classe
+                   i.etudiant_id AS student, NULL AS nom, NULL AS prenom, NULL AS classe
             FROM emploi_du_temps edt JOIN cours c ON c.id = edt.cours_id
             JOIN inscriptions i ON i.cours_id = c.id LEFT JOIN users p ON p.id = c.prof_id
             LEFT JOIN attendance a ON a.session_id = edt.id AND a.student_id = i.etudiant_id
+              AND a.held_on BETWEEN :monday AND :sunday
             WHERE i.etudiant_id = :studentId AND (edt.groupe IS NULL OR edt.groupe = :studentGroup)
             ORDER BY edt.jour, edt.heure_debut
             """, nativeQuery = true)
     List<WeekRow> studentWeek(@Param("studentId") int studentId,
-                              @Param("studentGroup") String studentGroup);
+                              @Param("studentGroup") String studentGroup, LocalDate monday, LocalDate sunday);
 
     @Query(value = """
             SELECT edt.id, edt.jour, edt.heure_debut, edt.heure_fin, edt.salle,
@@ -209,7 +211,9 @@ public interface AcademicRepository extends JpaRepository<Course, Integer> {
     @Query(value = """
             SELECT COUNT(*) FROM emploi_du_temps edt JOIN cours c ON c.id = edt.cours_id
             JOIN inscriptions i ON i.cours_id = c.id
-            WHERE edt.id = :sessionId AND c.prof_id = :teacherId AND i.etudiant_id = :studentId
+            JOIN users student ON student.id = i.etudiant_id
+            WHERE (edt.groupe IS NULL OR edt.groupe = student.groupe)
+              AND edt.id = :sessionId AND c.prof_id = :teacherId AND i.etudiant_id = :studentId
             """, nativeQuery = true)
     int attendanceOwnershipCount(@Param("sessionId") int sessionId, @Param("teacherId") int teacherId,
                                  @Param("studentId") int studentId);
