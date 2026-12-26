@@ -20,7 +20,7 @@ for (const path of [
   '/index.html',
   '/login',
   '/campus',
-  '/connexion',
+  '/connexion', '/supports', '/profil', '/reservations-salles', '/etudiants', '/annonces', '/reunions',
   '/emploi-du-temps',
   '/notes',
   '/absences',
@@ -47,6 +47,7 @@ const { now, schedule } = await list(student)
 assert.equal(schedule.rooms.length, 6)
 const tomorrow = new Date(now.slice(0, 10) + 'T12:00:00Z')
 tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+while ([0, 6].includes(tomorrow.getUTCDay())) tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
 const day = tomorrow.toISOString().slice(0, 10)
 const missing = await reserve(student, 999999, day, 10)
 assert.equal(missing.status, 404)
@@ -55,8 +56,16 @@ assert.equal((await reserve(student, 1, day, 18)).status, 400)
 const attempts = await Promise.all(
   [student, professor].map((cookie) => reserve(cookie, 1, day, 10)),
 )
-assert.deepEqual(attempts.map((r) => r.status).sort(), [201, 409])
-const [owner, other] = attempts[0].status === 201 ? [student, professor] : [professor, student]
+assert.deepEqual(attempts.map(r => r.status), [201, 201])
+const admin = await login('admin@usms.ac.ma')
+const ids = await Promise.all([student, professor].map(async cookie =>
+  (await list(cookie)).schedule.slots.find(s => s.day === day && s.hour === 10 && s.status === 'PENDING').bookingId))
+const decisions = await Promise.all(ids.map(id =>
+  request('/api/v1/admin/room-bookings/' + id + '/approve', {method: 'POST', headers: {cookie: admin}})))
+assert.deepEqual(decisions.map(r => r.status).sort(), [200, 409])
+const losingIndex = decisions.findIndex(r => r.status === 409)
+assert.equal((await cancel([student, professor][losingIndex], ids[losingIndex])).status, 200)
+const [owner, other] = decisions[0].status === 200 ? [student, professor] : [professor, student]
 const id = (await list(owner)).schedule.slots.find(
   (s) => s.room === 1 && s.day === day && s.hour === 10,
 ).bookingId
