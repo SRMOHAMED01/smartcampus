@@ -1,4 +1,6 @@
 export const routes = {
+  materials: '/supports',
+  profile: '/profil',
   dashboard: '/campus',
   week: '/emploi-du-temps',
   attendance: '/absences',
@@ -21,9 +23,9 @@ export function resolvePage({ pathname, hash }, role) {
   const page = Object.keys(routes).find((key) => routes[key] === path) || 'dashboard'
 
   const allowed = {
-    ETUDIANT: ['dashboard', 'week', 'exams'],
-    PROFESSEUR: ['dashboard', 'week', 'attendance', 'grades', 'rooms', 'mine'],
-    ADMINISTRATEUR: ['dashboard', 'week', 'exams', 'students', 'announcements', 'meetings', 'roomBookings'],
+    ETUDIANT: ['dashboard', 'week', 'exams', 'grades', 'attendance', 'rooms', 'mine', 'materials'],
+    PROFESSEUR: ['dashboard', 'week', 'attendance', 'grades', 'rooms', 'mine', 'materials'],
+    ADMINISTRATEUR: ['dashboard', 'week', 'exams', 'attendance', 'students', 'announcements', 'meetings', 'roomBookings'],
   }
-  return (allowed[role] || ['dashboard']).includes(page) ? page : 'dashboard'
+  return (allowed[role] && [...allowed[role], 'profile'].includes(page)) ? page : 'dashboard'
 }

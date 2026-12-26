@@ -24,6 +24,13 @@ import Week from './Week'
 import Grades from './Grades'
 import Rooms from './Rooms'
 import Exams from './Exams'
+import NotificationBell from './NotificationBell'
+import StudentGrades from './StudentGrades'
+import Justifications from './Justifications'
+import StudentAbsences from './StudentAbsences'
+import Materials from './Materials'
+import Profile from './Profile'
+import Management from './Management'
 import Admin from './Admin'
 import './campus.css'
 
@@ -33,6 +40,10 @@ function navigationFor(role) {
       ['dashboard', LayoutDashboard, 'Tableau de bord'],
       ['week', CalendarDays, 'Emploi du temps'],
       ['exams', GraduationCap, 'Examens'],
+      ['grades', ClipboardList, 'Mes notes'],
+      ['attendance', Users, 'Mes absences'],
+      ['rooms', DoorOpen, 'Salles'],
+      ['mine', CalendarCheck, 'Mes réservations'],
     ]
   }
   if (role === 'PROFESSEUR') {
@@ -50,7 +61,8 @@ function navigationFor(role) {
       ['dashboard', LayoutDashboard, 'Tableau de bord'],
       ['week', CalendarDays, 'Emploi du temps'],
       ['exams', GraduationCap, 'Examens'],
-      ['students', Users, 'Étudiants'],
+      ['attendance', Users, 'Justificatifs'],
+      ['students', Users, 'Administration'],
       ['announcements', Megaphone, 'Annonces'],
       ['meetings', CalendarClock, 'Réunions'],
       ['roomBookings', DoorOpen, 'Réservations de salles'],
@@ -70,11 +82,12 @@ function Portal({ user, page, navigate }) {
     }
   }
 
-  const navigation = navigationFor(user.role)
+  const navigation = [...navigationFor(user.role), ['profile', Users, 'Mon profil']]
+  if (user.role !== 'ADMINISTRATEUR') navigation.push(['materials', ClipboardList, 'Supports de cours'])
   const title = navigation.find(([key]) => key === page)?.[2] || 'Tableau de bord'
   const showRooms = page === 'mine' || page === 'rooms'
   const rooms = useResource(
-    user.role === 'ETUDIANT' ? null : '/api/v1/rooms',
+    '/api/v1/rooms',
     { interval: 60000, refreshKey: showRooms },
   )
   const mine = rooms.data ? upcomingBookings(rooms.data) : []
@@ -94,6 +107,8 @@ function Portal({ user, page, navigate }) {
       <header className="portal-top">
         <div className="wrap">
           <Brand />
+          <span className="wordmark">SmartCampus</span>
+          <NotificationBell />
           <div className="account">
             <span className="avatar">{initials(user.name)}</span>
             <div>
@@ -139,7 +154,11 @@ function Portal({ user, page, navigate }) {
             navigate={navigate}
           />
         )}
-        {(page === 'week' || page === 'attendance') && (
+        {page === 'attendance' && user.role !== 'ETUDIANT' && <Justifications review />}
+        {page === 'materials' && <Materials teacher={user.role === 'PROFESSEUR'} />}
+        {page === 'profile' && <Profile user={user} />}
+        {page === 'attendance' && user.role === 'ETUDIANT' && <StudentAbsences />}
+        {(page === 'week' || (page === 'attendance' && user.role === 'PROFESSEUR')) && (
           <Week
             key={page}
             role={user.role}
@@ -147,10 +166,11 @@ function Portal({ user, page, navigate }) {
             now={user.now.slice(0, 16)}
           />
         )}
-        {page === 'grades' && <Grades teacher={user.role === 'PROFESSEUR'} />}
+        {page === 'grades' && (user.role === 'ETUDIANT' ? <StudentGrades /> : <Grades teacher />)}
         {page === 'exams' && <Exams />}
-        {['students', 'announcements', 'meetings', 'roomBookings'].includes(page) && (
-          <Admin section={page} />
+        {['students', 'announcements', 'meetings'].includes(page) && <Management key={page} initial={page} />}
+        {page === 'roomBookings' && (
+          <Admin />
         )}
         {showRooms &&
           (rooms.data ? (
