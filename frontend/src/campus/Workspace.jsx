@@ -108,6 +108,7 @@ function Portal({ user, page, navigate }) {
         <div className="wrap">
           <Brand />
           <span className="wordmark">SmartCampus</span>
+          {user.role === 'ADMINISTRATEUR' && <a className="text-link" href="/swagger-ui/index.html">API</a>}
           <NotificationBell />
           <div className="account">
             <span className="avatar">{initials(user.name)}</span>
