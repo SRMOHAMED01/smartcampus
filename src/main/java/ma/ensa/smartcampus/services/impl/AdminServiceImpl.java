@@ -152,36 +152,6 @@ public class AdminServiceImpl implements AdminService {
     public Page<AuditLog> audit(int page,int size) { return audits.findAllByOrderByCreatedAtDesc(PageRequest.of(Math.max(page,0),Math.min(size,100))); }
 
     @Override @Transactional
-    public AdminImportResult importUsers(CampusPrincipal actor,String csv) {
-        int imported=0; List<String> errors=new ArrayList<>();
-        try(BufferedReader reader=new BufferedReader(new StringReader(csv==null?"":csv))){
-            String header=reader.readLine();
-            if(header==null) return new AdminImportResult(0,List.of("CSV vide"));
-            String[] columns=header.split(",");
-            Map<String,Integer> index=new LinkedHashMap<>();
-            for(int i=0;i<columns.length;i++) index.put(columns[i].trim().toLowerCase(Locale.ROOT),i);
-            if(!index.containsKey("email")||!index.containsKey("role"))
-                return new AdminImportResult(0,List.of("Colonnes email et role requises"));
-            String line; int row=1;
-            while((line=reader.readLine())!=null){
-                row++; String[] values=line.split(",",-1);
-                try{
-                    String email=value(values,index,"email").trim().toLowerCase(Locale.ROOT);
-                    String role=value(values,index,"role").trim();
-                    String password=value(values,index,"password");
-                    if(password.isBlank()) password="ChangeMe!2026";
-                    if(email.isBlank()||users.findByEmailIgnoreCase(email).isPresent()) throw new IllegalArgumentException("email invalide ou déjà utilisé");
-                    createUser(actor,new UserRequest(email,password,role,value(values,index,"nom"),value(values,index,"prenom"),
-                            value(values,index,"filiere"),value(values,index,"groupe")));
-                    imported++;
-                }catch(Exception ex){errors.add("Ligne "+row+": "+ex.getMessage());}
-            }
-        }catch(Exception ex){errors.add(ex.getMessage());}
-        audit(actor,"IMPORT","USER","CSV",imported+" utilisateurs importés");
-        return new AdminImportResult(imported,errors);
-    }
-
-    @Override @Transactional
     public AdminCreatedResponse createTimetable(CampusPrincipal actor,TimetableRequest r) {
         Course course=courses.findById(r.getCourseId()).orElseThrow(()->new ApiException(HttpStatus.NOT_FOUND,"Cours introuvable."));
         for(TimetableSession existing:timetable.findByJourAndSalle(r.getDay(),r.getRoom())){
@@ -189,7 +159,7 @@ public class AdminServiceImpl implements AdminService {
                 throw new ApiException(HttpStatus.CONFLICT,"Conflit de salle.");
         }
         TimetableSession s=new TimetableSession(); s.setCourse(course); s.setJour(r.getDay().toUpperCase(Locale.ROOT));
-        s.setHeureDebut(r.getStart()); s.setHeureFin(r.getEnd()); s.setSalle(r.getRoom()); s.setTypeSeance(r.getType()); s.setGroupe(r.getGroup());
+        s.setHeureDebut(r.getStart()); s.setHeureFin(r.getEnd()); s.setSalle(r.getRoom()); s.setTypeSeance(r.getType()); s.setGroupe(r.getGroup() == null || r.getGroup().isBlank() ? null : r.getGroup().strip());
         s=timetable.save(s); audit(actor,"CREATE","TIMETABLE",String.valueOf(s.getId()),"Séance créée");
         return new AdminCreatedResponse(s.getId(),null,null,s.getJour(),null,s.getSalle(),null,null,null);
     }
@@ -200,7 +170,7 @@ public class AdminServiceImpl implements AdminService {
         for(Exam exam:exams.findAll()) if(exam.getSalle()!=null&&exam.getSalle().equalsIgnoreCase(r.getRoom())&&exam.getDateExamen()!=null&&exam.getDateExamen().equals(r.getDate())
                 && overlaps(exam.getHeureDebut(),exam.getHeureFin(),r.getStart(),r.getEnd()))
             throw new ApiException(HttpStatus.CONFLICT,"Conflit de salle d'examen.");
-        Exam exam=new Exam(); exam.setCourse(course); exam.setFiliere(r.getProgram()); exam.setGroupe(r.getGroup());
+        Exam exam=new Exam(); exam.setCourse(course); exam.setFiliere(r.getProgram()); exam.setGroupe(r.getGroup() == null || r.getGroup().isBlank() ? null : r.getGroup().strip());
         exam.setDateExamen(r.getDate()); exam.setHeureDebut(r.getStart()); exam.setHeureFin(r.getEnd()); exam.setSalle(r.getRoom()); exam.setTypeExamen(r.getType());
         exam=exams.save(exam); audit(actor,"CREATE","EXAM",String.valueOf(exam.getId()),"Examen créé");
         return new AdminCreatedResponse(exam.getId(),null,null,null,exam.getDateExamen().toString(),exam.getSalle(),null,null,null);

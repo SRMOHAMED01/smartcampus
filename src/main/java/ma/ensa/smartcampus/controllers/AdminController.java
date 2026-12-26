@@ -36,19 +36,22 @@ public class AdminController {
     }
 
     @PostMapping("/users/{id}/deactivate")
-    public void deactivateUser(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id) {
+    public Message deactivateUser(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id) {
         admins.deactivateUser(actor, id);
+        return new Message("Compte désactivé.");
     }
 
     @PostMapping("/users/{id}/reactivate")
-    public void reactivateUser(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id) {
+    public Message reactivateUser(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id) {
         admins.reactivateUser(actor, id);
+        return new Message("Compte réactivé.");
     }
 
     @PostMapping("/users/{id}/password/reset")
-    public void resetPassword(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id,
-                              @RequestParam String password) {
-        admins.resetPassword(actor, id, password);
+    public Message resetPassword(@AuthenticationPrincipal CampusPrincipal actor, @PathVariable int id,
+                              @RequestBody java.util.Map<String,String> data) {
+        admins.resetPassword(actor, id, data.get("password"));
+        return new Message("Mot de passe réinitialisé.");
     }
 
     @GetMapping("/courses")
@@ -100,12 +103,6 @@ public class AdminController {
     public Page<AuditLog> audit(@RequestParam(defaultValue = "0") int page,
                                 @RequestParam(defaultValue = "20") int size) {
         return admins.audit(page, size);
-    }
-
-    @PostMapping("/users/import")
-    public AdminImportResult importUsers(@AuthenticationPrincipal CampusPrincipal actor,
-                                           @RequestBody String csv) {
-        return admins.importUsers(actor, csv);
     }
 
     @PostMapping("/timetable")

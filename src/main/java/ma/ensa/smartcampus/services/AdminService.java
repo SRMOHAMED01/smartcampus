@@ -30,7 +30,6 @@ public interface AdminService {
     Message setSetting(CampusPrincipal actor, SettingRequest request);
     List<AdminSettingResponse> settings();
     Page<AuditLog> audit(int page, int size);
-    AdminImportResult importUsers(CampusPrincipal actor, String csv);
     AdminCreatedResponse createTimetable(CampusPrincipal actor, TimetableRequest request);
     AdminCreatedResponse createExam(CampusPrincipal actor, ExamRequest request);
     AdminCreatedResponse createAnnouncement(CampusPrincipal actor, AnnouncementRequest request);
