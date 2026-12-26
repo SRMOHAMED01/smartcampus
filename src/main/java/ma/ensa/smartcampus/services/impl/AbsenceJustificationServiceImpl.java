@@ -65,6 +65,49 @@ public class AbsenceJustificationServiceImpl implements AbsenceJustificationServ
         return new Message("Justification envoyée.");
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<Summary> list(CampusPrincipal user) {
+        var rows = switch (user.getRole()) {
+            case ADMINISTRATEUR -> justifications.findAll();
+            case PROFESSEUR -> justifications.forTeacher(user.getId());
+            case ETUDIANT -> justifications.findByStudentIdOrderBySubmittedAtDesc(user.getId());
+        };
+        return rows.stream().map(j -> new Summary(j.getId(), j.getSessionId(), j.getStudentId(),
+                j.getHeldOn(), j.getReason(), j.getStatus(), j.getFileName())).toList();
+    }
+
+    private void authorize(CampusPrincipal user, AbsenceJustification j) {
+        boolean allowed = switch (user.getRole()) {
+            case ADMINISTRATEUR -> true;
+            case ETUDIANT -> j.getStudentId() == user.getId();
+            case PROFESSEUR -> academic.attendanceOwnershipCount(j.getSessionId(), user.getId(), j.getStudentId()) > 0;
+        };
+        if (!allowed) throw new ApiException(HttpStatus.FORBIDDEN, "Accès refusé.");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.springframework.http.ResponseEntity<byte[]> attachment(CampusPrincipal user, long id) {
+        var j = justifications.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Justificatif introuvable."));
+        authorize(user, j);
+        return org.springframework.http.ResponseEntity.ok().header("Content-Disposition", "attachment")
+                .contentType(org.springframework.http.MediaType.parseMediaType(j.getContentType())).body(j.getContent());
+    }
+
+    @Override
+    @Transactional
+    public Message decide(CampusPrincipal user, long id, boolean accept) {
+        var j = justifications.findLocked(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Justificatif introuvable."));
+        authorize(user, j);
+        if (!"PENDING".equals(j.getStatus())) throw new ApiException(HttpStatus.CONFLICT, "Demande déjà traitée.");
+        if (accept) academic.saveAttendance(j.getSessionId(), j.getStudentId(), j.getHeldOn(), "Justifié");
+        j.setStatus(accept ? "APPROVED" : "REJECTED");
+        notifications.notify(j.getStudentId(), null, "JUSTIFICATION_DECIDED", "Justificatif traité",
+                accept ? "Votre justificatif a été accepté." : "Votre justificatif a été refusé.", "/absences");
+        return new Message("Décision enregistrée.");
+    }
+
     private boolean validSignature(String type, byte[] bytes) {
         if ("application/pdf".equals(type)) return bytes.length > 4 &&
                 bytes[0]=='%' && bytes[1]=='P' && bytes[2]=='D' && bytes[3]=='F';

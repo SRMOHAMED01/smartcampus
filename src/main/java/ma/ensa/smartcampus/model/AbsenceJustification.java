@@ -22,6 +22,7 @@ public class AbsenceJustification {
     private String contentType;
     @Lob
     private byte[] content;
+    @lombok.Setter
     private String status;
     private LocalDateTime submittedAt;
 

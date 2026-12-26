@@ -18,6 +18,22 @@ import java.time.LocalDate;
 public class AbsenceJustificationController {
     private final AbsenceJustificationService service;
 
+    @GetMapping("/justifications")
+    public java.util.List<AbsenceJustificationService.Summary> list(@AuthenticationPrincipal CampusPrincipal user) {
+        return service.list(user);
+    }
+
+    @GetMapping("/justifications/{id}/file")
+    public ResponseEntity<byte[]> attachment(@AuthenticationPrincipal CampusPrincipal user, @PathVariable long id) {
+        return service.attachment(user, id);
+    }
+
+    @PostMapping("/justifications/{id}/decision")
+    @PreAuthorize("hasAnyRole('PROFESSEUR','ADMINISTRATEUR')")
+    public Message decide(@AuthenticationPrincipal CampusPrincipal user, @PathVariable long id, @RequestParam boolean accept) {
+        return service.decide(user, id, accept);
+    }
+
     @PostMapping("/justifications")
     @PreAuthorize("hasRole('ETUDIANT')")
     public ResponseEntity<Message> submit(
