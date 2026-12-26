@@ -14,7 +14,7 @@ test('dates use campus time across year boundaries', () => {
 })
 
 test('exclude past, started, occupied and personally conflicting slots', () => {
-  const day = '2026-12-12'
+  const day = '2026-12-10'
   const schedule = {
     slots: [
       { day, hour: 10, room: 1 },
@@ -26,7 +26,7 @@ test('exclude past, started, occupied and personally conflicting slots', () => {
 })
 
 test('room filters combine equipment, capacity and free start times', () => {
-  const day = '2026-12-13'
+  const day = '2026-12-11'
   const rooms = [
     { id: 1, capacity: 4, equipment: 'Écran' },
     { id: 2, capacity: 8, equipment: 'Écran' },

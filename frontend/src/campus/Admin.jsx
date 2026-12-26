@@ -1,95 +1,54 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Feedback from '../shared/Feedback'
+import { MutationForm } from '../shared/Dialogs'
 import { useResource } from '../shared/useResource'
-import { dateLabel, roles } from '../shared/format'
+import { dateLabel } from '../shared/format'
 import { request } from '../shared/api'
 
-export default function Admin({ section }) {
-  const resource = useResource('/api/v1/dashboard')
-  const roomBookings = useResource(
-    section === 'roomBookings' ? '/api/v1/admin/room-bookings' : null,
-  )
-  if (!resource.data) return <Feedback {...resource} />
-  const data = resource.data
+const path = '/api/v1/admin/room-bookings'
+const statuses = {
+  PENDING: 'En attente', APPROVED: 'Approuvée', REJECTED: 'Refusée',
+  CANCELLED: 'Annulée', EXPIRED: 'Expirée',
+}
 
-  async function decide(id, action, reason) {
-    await request(
-      `/api/v1/admin/room-bookings/${id}/${action}`,
-      action === 'reject'
-        ? { method: 'POST', body: { reason } }
-        : { method: 'POST' },
-    )
-    roomBookings.reload()
-  }
+export default function Admin() {
+  const [status, filter] = useState('')
+  const [decision, choose] = useState(null)
+  const [message, notify] = useState('')
+  const bookings = useResource(path + (status ? '?status=' + status : ''))
+  const equipment = useResource('/api/v1/equipment')
+  const names = new Map(equipment.data?.map(item => [String(item.id), item.name]))
 
-  if (section === 'roomBookings') {
-    return (
-      <section className="week">
-        <div className="weekbar"><h2>Demandes de réservation de salles</h2></div>
-        {!roomBookings.data ? <Feedback {...roomBookings} /> : (
-          roomBookings.data.map((booking) => (
-            <div className="lesson" key={booking.id}>
-              <div>
-                <strong>{booking.room || `Salle ${booking.roomId}`}</strong><br />
-                {dateLabel(booking.day)} · {booking.start}:00–{booking.end}:00
-              </div>
-              <div>{booking.requester || `Utilisateur ${booking.userId}`} · {booking.status}</div>
-              {booking.status === 'PENDING' && (
-                <div>
-                  <button onClick={() => decide(booking.id, 'approve')}>Approuver</button>
-                  <button onClick={() => {
-                    const reason = window.prompt('Motif du rejet')
-                    if (reason) decide(booking.id, 'reject', reason)
-                  }}>Rejeter</button>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </section>
-    )
-  }
-
-  if (section === 'students') {
-    return (
-      <section className="week">
-        <div className="weekbar"><h2>Étudiants et utilisateurs</h2></div>
-        {(data.users || []).map((user) => (
-          <div className="lesson" key={user.id}>
-            <div><strong>{user.name}</strong><br />{user.email}</div>
-            <div>{roles[user.role]}</div>
-            <strong className="location">{[user.filiere, user.groupe].filter(Boolean).join(' · ')}</strong>
-          </div>
-        ))}
-      </section>
-    )
-  }
-
-  if (section === 'announcements') {
-    return (
-      <section className="week">
-        <div className="weekbar"><h2>Annonces</h2></div>
-        {(data.announcements || []).map((item) => (
-          <div className="lesson" key={item.id}>
-            <div><strong>{item.titre}</strong><br />{item.contenu}</div>
-            <div>{item.auteur || 'Administration'}</div>
-            <strong className="location">{dateLabel(item.date)} · {item.cible}</strong>
-          </div>
-        ))}
-      </section>
-    )
-  }
-
-  return (
-    <section className="week">
-      <div className="weekbar"><h2>Réunions</h2></div>
-      {(data.meetings || []).map((meeting) => (
-        <div className="lesson" key={meeting.id}>
-          <div><strong>{meeting.titre}</strong><br />{meeting.description}</div>
-          <div>{dateLabel(meeting.date)} · {meeting.debut} – {meeting.fin}</div>
-          <strong className="location">{meeting.salle} · {meeting.participants}</strong>
-        </div>
-      ))}
-    </section>
-  )
+  return <section>
+    <div className="weekbar">
+      <h2>Demandes de réservation</h2>
+      <select aria-label="Statut" value={status} onChange={event => filter(event.target.value)}>
+        <option value="">Tous les statuts</option>
+        {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+    </div>
+    {message && <p role="status">{message}</p>}
+    {!bookings.data && <Feedback {...bookings} />}
+    {bookings.data?.length === 0 && <p>Aucune demande.</p>}
+    {bookings.data?.map(row => <article className="lesson record" id={'demande-' + row.id} key={row.id}>
+      <div>
+        <strong>{row.room} · {dateLabel(row.day)} · {row.startTime.slice(0,5)} – {row.endTime.slice(0,5)}</strong>
+        <p>{row.requester} · Groupe de {row.groupSize}</p>
+        {Object.entries(row.equipment).map(([id, count]) =>
+          <p key={id}>{names.get(id) || 'Équipement ' + id} × {count}</p>)}
+        <p>{statuses[row.status]} {row.rejectionReason}</p>
+      </div>
+      {row.status === 'PENDING' && <div>
+        <button onClick={() => choose({row, approve: true})}>Approuver</button>
+        <button onClick={() => choose({row, approve: false})}>Refuser</button>
+      </div>}
+    </article>)}
+    {decision && <MutationForm title={(decision.approve ? 'Approuver' : 'Refuser') + ' · ' + decision.row.room}
+      close={() => choose(null)} onSuccess={value => { notify(value); bookings.reload() }}
+      save={values => request(path + '/' + decision.row.id + (decision.approve ? '/approve' : '/reject'), {
+        method: 'POST', body: decision.approve ? undefined : Object.fromEntries(values),
+      })}>
+      {!decision.approve && <label>Motif du refus<input name="reason" required /></label>}
+    </MutationForm>}
+  </section>
 }

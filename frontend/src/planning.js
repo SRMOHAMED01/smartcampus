@@ -9,22 +9,32 @@ export function calendar(now, days) {
   })
 }
 
-export function future(now, day, hour) {
-  return day > now.slice(0, 10) || (day === now.slice(0, 10) && hour > Number(now.slice(11, 13)))
+export function bookingDay(day) {
+  const weekday = new Date(day + 'T12:00:00Z').getUTCDay()
+  return weekday >= 1 && weekday <= 5
 }
 
 export function available(data, day, room) {
-  return Array.from({ length: data.close - data.open }, (_, i) => data.open + i).filter(
-    (hour) =>
-      future(data.now, day, hour) &&
-      !data.schedule.slots.some(
-        (slot) => slot.day === day && slot.hour === hour && (slot.room === room || slot.bookingId),
-      ),
-  )
+  return Array.from({ length: data.close - data.open }, (_, i) => data.open + i).filter(hour =>
+    intervalAvailable(data,day,room,clockTime(hour),clockTime(hour+1)))
+}
+
+export function clockTime(hour) {
+  return String(hour).padStart(2,'0') + ':00'
+}
+
+export function intervalAvailable(data,day,room,start,end) {
+  if (!bookingDay(day) || !start || !end || start < clockTime(data.open) || end > clockTime(data.close)
+      || start >= end || day + 'T' + start <= data.now.slice(0,16)) return false
+  return !data.schedule.slots.some(slot => slot.day === day && (slot.room === room || slot.bookingId)
+    && (!slot.status || ['PENDING','APPROVED'].includes(slot.status))
+    && start < (slot.end || clockTime(slot.hour+1)).slice(0,5) && (slot.start || clockTime(slot.hour)).slice(0,5) < end)
 }
 
 export function upcomingBookings({ now, schedule }) {
-  return schedule.slots.filter((slot) => slot.bookingId && future(now, slot.day, slot.hour))
+  return schedule.slots.filter(slot => slot.bookingId
+    && (!slot.status || ['PENDING', 'APPROVED'].includes(slot.status))
+    && slot.day + 'T' + (slot.start || clockTime(slot.hour)).slice(0, 5) > now.slice(0, 16))
 }
 
 export function matchingRooms(data, day, { capacity, equipment, hour }) {
@@ -34,7 +44,7 @@ export function matchingRooms(data, day, { capacity, equipment, hour }) {
       room,
       hours: available(data, day, room.id).filter((h) => !hour || h === Number(hour)),
     }))
-    .filter(({ hours }) => !hour || hours.length)
+    .filter(({ hours }) => hours.length > 0)
 }
 
 export function weekStart(now, offset) {
