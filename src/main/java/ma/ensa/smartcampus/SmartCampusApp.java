@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean;
 import java.time.Clock;
 import java.time.ZoneId;
 
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
+@org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 public class SmartCampusApp {
     public static void main(String[] args) {

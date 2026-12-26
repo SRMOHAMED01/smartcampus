@@ -28,6 +28,11 @@ class SecurityTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test void studentCannotEditOwnProfileThroughAdminApi() throws Exception {
+        mvc.perform(put("/api/v1/admin/users/1").with(csrf()).with(user("student").roles("ETUDIANT"))
+                .contentType("application/json").content("{}")).andExpect(status().isForbidden());
+    }
+
     @Test void validatesSessionWritesAndRoles() throws Exception {
         mvc.perform(get("/api/v1/csrf")).andExpect(status().isOk()).andExpect(jsonPath("$.token").isNotEmpty());
         mvc.perform(post("/logout").with(user("student"))).andExpect(status().isForbidden());

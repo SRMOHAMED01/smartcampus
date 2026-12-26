@@ -29,7 +29,7 @@ public class AuthServiceImpl implements AuthService {
             throw new UsernameNotFoundException("Adresse invalide");
         }
         return users.findByEmailIgnoreCase(email)
-                .filter(user -> user.getRole() != null)
+                .filter(user -> user.isActive() && user.getRole() != null)
                 .map(CampusPrincipal::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Compte inconnu"));
     }
