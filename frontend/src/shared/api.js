@@ -14,7 +14,7 @@ async function writeHeaders(signal) {
   return { 'X-CSRF-TOKEN': csrf }
 }
 
-export async function request(path, { method = 'GET', body, signal } = {}) {
+export async function request(path, { method = 'GET', body, signal, returnData = false } = {}) {
   try {
     const headers = method === 'GET' ? {} : await writeHeaders(signal)
     const { status, data } = await client.request({ url: path, method, headers, signal, data: body })
@@ -22,7 +22,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
     if (path === '/login' || path === '/logout') csrf = undefined
     if (status === 204) return
     if (data == null || typeof data !== 'object') throw new Error('Réponse du serveur invalide.')
-    return method === 'GET' ? data : data.message
+    return method === 'GET' || returnData ? data : data.message
   } catch (error) {
     signal?.throwIfAborted()
     if (!axios.isAxiosError(error) || axios.isCancel(error)) throw error
