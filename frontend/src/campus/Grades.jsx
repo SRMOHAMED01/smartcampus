@@ -1,73 +1,38 @@
+import { GradeExports } from './Exports'
+import CsvImport from './CsvImport'
 import React, { useState } from 'react'
 import { request } from '../shared/api'
 import { useResource } from '../shared/useResource'
 import Feedback from '../shared/Feedback'
 
+import { MutationForm } from '../shared/Dialogs'
+
 const fields = { cc: 'CC', tp: 'TP', exam: 'Examen', result: 'Finale' }
 
-function GradeRow({ entry, teacher }) {
-  const { grades, name, groupe, absent, justified } = entry
-  const [message, setMessage] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
-  async function save(event) {
-    event.preventDefault()
-    const values = new FormData(event.currentTarget)
-    const body = { ...grades }
+function GradeRow({ entry, refresh }) {
+  const { grades, name } = entry
+  const [action, choose] = useState('')
+  const [message, notify] = useState('')
+  async function save(values) {
+    if (action === 'Publier') return request('/api/v1/grades/publish/' + grades.course + '/' + grades.student, { method: 'POST' })
+    const body = { course: grades.course, student: grades.student }
     for (const key of Object.keys(fields)) body[key] = Number(values.get(key))
-    setSaving(true)
-    setFailed(false)
-    setMessage('Enregistrement…')
-    try {
-      const message = await request('/api/v1/grades', { method: 'POST', body })
-      setMessage(message)
-    } catch (error) {
-      setFailed(true)
-      setMessage(error.message)
-    } finally {
-      setSaving(false)
-    }
+    if (action === 'Corriger') body.reason = values.get('reason')
+    return request(action === 'Corriger' ? '/api/v1/grades/correct' : '/api/v1/grades', { method: 'POST', body })
   }
-  return (
-    <form
-      className="gradeRow"
-      onSubmit={save}
-      onChange={() => {
-        setFailed(false)
-        setMessage('Modifications non enregistrées')
-      }}
-    >
-      <div>
-        <strong>{teacher ? name + ' · n° ' + grades.student : entry.title}</strong>
-        <div>
-          {groupe && groupe + ' · '}Absences non justifiées · {absent} · Justifiées · {justified}
-        </div>
-      </div>
-      <fieldset disabled={saving}>
-        {Object.entries(fields).map(([key, label]) => (
-          <label key={key}>
-            {label}
-            {teacher ? (
-              <input
-                type="number"
-                min="0"
-                max="20"
-                step="0.01"
-                required
-                name={key}
-                aria-label={label + ' · ' + name}
-                defaultValue={grades[key] ?? ''}
-              />
-            ) : (
-              <strong>{grades[key] ?? '—'}</strong>
-            )}
-          </label>
-        ))}
-        {teacher && <button className="primary">Enregistrer</button>}
-      </fieldset>
-      {message && <small role={failed ? 'alert' : 'status'}>{message}</small>}
-    </form>
-  )
+  return <article className="gradeRow">
+    <div><strong>{name}</strong><p>{entry.groupe}</p></div>
+    <div>{Object.entries(fields).map(([key, label]) => <p key={key}>{label} · {grades[key] ?? '—'}</p>)}</div>
+    <div>{(grades.result == null ? ['Saisir'] : ['Corriger', 'Publier']).map(label =>
+      <button key={label} onClick={() => choose(label)}>{label}</button>)}</div>
+    {message && <p role="status">{message}</p>}
+    {action && <MutationForm title={action + ' les notes de ' + name} close={() => choose('')}
+      save={save} onSuccess={value => { notify(value); refresh() }}>
+      {action !== 'Publier' && Object.entries(fields).map(([key, label]) =>
+        <label key={key}>{label}<input required type="number" min="0" max="20" step=".01" name={key} defaultValue={grades[key] ?? ''} /></label>)}
+      {action === 'Corriger' && <label>Motif<input required name="reason" /></label>}
+    </MutationForm>}
+  </article>
 }
 
 export default function Grades({ teacher }) {
@@ -90,6 +55,8 @@ export default function Grades({ teacher }) {
           ))}
         </select>
       </div>
+      <GradeExports entries={entries.filter(row => !course || row.grades.course === Number(course))} />
+      <CsvImport kind="grades" refresh={resource.reload} />
       <p>
         Absences cumulées par cours.{' '}
         {teacher
@@ -102,7 +69,7 @@ export default function Grades({ teacher }) {
           {entries
             .filter((row) => row.grades.course === id)
             .map((row) => (
-              <GradeRow key={row.grades.student} entry={row} teacher={teacher} />
+              <GradeRow key={row.grades.student} entry={row} refresh={resource.reload} />
             ))}
         </div>
       ))}

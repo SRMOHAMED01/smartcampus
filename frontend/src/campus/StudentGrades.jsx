@@ -1,3 +1,4 @@
+import { GradeExports } from './Exports'
 import React, { useMemo, useState } from 'react'
 import Feedback from '../shared/Feedback'
 import { useResource } from '../shared/useResource'
@@ -21,6 +22,7 @@ export default function StudentGrades() {
   const semesterAverage = entries[0]?.semesterAverage
   return (
     <section className="grades">
+      <GradeExports entries={filtered} />
       <div className="weekbar">
         <h2>Mes résultats publiés</h2>
         <input
