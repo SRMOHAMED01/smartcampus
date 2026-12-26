@@ -19,7 +19,7 @@ import {
   RadioTower,
   BrainCircuit,
 } from 'lucide-react'
-import campus from '../assets/campus.webp'
+import CampusNews, { CampusLife } from './CampusNews'
 import Brand from '../shared/Brand'
 import { routes } from '../routes'
 import { official } from '../shared/format'
@@ -28,8 +28,11 @@ import './university.css'
 
 const links = {
   accueil: 'Accueil',
+  actualites: 'Actualités',
   formations: 'Formations',
   professeurs: 'Professeurs',
+  clubs: 'Clubs',
+  partenaires: 'Partenaires',
   contact: 'Contact',
 }
 const shortcuts = [
@@ -100,7 +103,7 @@ function Header() {
             </a>
           ))}
         </nav>
-        <a className="primary" href={routes.dashboard}>
+        <a className="primary" href="/connexion">
           <UserRound /> Mon espace
         </a>
         <button
@@ -123,7 +126,7 @@ export default function University() {
       <Header />
       <main>
         <section className="welcome">
-          <img className="campus-art" src={campus} alt="" fetchPriority="high" />
+          <img className="campus-art" src="/mobilite.jpg" alt="Étudiants dans le jardin de l’ENSA Khouribga" fetchPriority="high" />
           <div className="wrap">
             <span className="kicker">Université Sultan Moulay Slimane</span>
             <h1>
@@ -154,6 +157,7 @@ export default function University() {
             </a>
           ))}
         </nav>
+        <CampusNews />
         <section className="wrap courses" id="formations">
           <div className="section-heading">
             <div>
@@ -178,6 +182,7 @@ export default function University() {
           </div>
         </section>
         <Directory />
+        <CampusLife />
       </main>
       <footer id="contact">
         <div className="wrap">

@@ -13,8 +13,8 @@ test('campus paths, legacy links and role-specific views', () => {
   assert.equal(resolvePage({ pathname: '/etudiants' }, 'ADMINISTRATEUR'), 'students')
 })
 
-test('the app exposes no public page', () => {
-  assert.equal(isPublicPage({ pathname: '/', hash: '' }), false)
-  assert.equal(isPublicPage({ pathname: '/index.html', hash: '' }), false)
+test('only the university landing page is public', () => {
+  assert.equal(isPublicPage({ pathname: '/', hash: '' }), true)
+  assert.equal(isPublicPage({ pathname: '/index.html', hash: '' }), true)
   assert.equal(resolvePage({ pathname: '/login' }, 'ETUDIANT'), 'dashboard')
 })

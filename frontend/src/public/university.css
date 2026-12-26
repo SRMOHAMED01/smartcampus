@@ -1,7 +1,7 @@
 .site-header {position:sticky;top:0;background:white;z-index:5;border-bottom:1px solid #122d3912}
 .header-inner,.site-header nav,.welcome-actions,.section-heading,.directory-fields,.pager,.faculty-list li {display:flex;align-items:center}
 .header-inner {justify-content:space-between;min-height:82px;gap:26px}
-.site-header nav {gap:clamp(22px,3vw,48px);align-self:stretch}
+.site-header nav {gap:clamp(12px,1.6vw,28px);align-self:stretch}
 .site-header nav a {display:flex;align-items:center;position:relative;font-size:.98rem;color:#29434b;font-weight:580}
 .site-header nav a:hover,.site-header nav a[aria-current] {color:var(--teal)}
 .site-header nav a[aria-current]::after {content:'';position:absolute;height:3px;border-radius:4px;background:var(--teal);inset:auto 0 0}
@@ -82,7 +82,7 @@
   .shortcuts a:nth-child(3){border:0}
   .faculty-list {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:760px) {
+@media(max-width:1050px) {
   .header-inner {gap:10px;min-height:68px}
   .site-header .primary {margin-left:auto;font-size:.87rem;gap:7px}
   .toggle-menu {display:inline-flex;border:none;width:32px}
@@ -124,4 +124,33 @@
   .welcome-actions {gap:12px}
   .welcome-actions .primary {padding-inline:10px}
   .welcome-actions .text-link {font-size:.8rem}
+}
+
+.university .welcome {background:#f1f5fa}
+.university .campus-art {object-position:center}
+.university .welcome h1 {font-size:clamp(2.4rem,4.3vw,5rem)}
+.bulletin {display:grid;grid-template-columns:1.35fr 1fr;gap:7%;padding-block:70px}
+.bulletin h2,#partenaires h2 {margin:10px 0 24px}
+.notice-link {display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:14px;padding:19px 0;border-top:1px solid var(--line)}
+.notice-link span,.bulletin small {color:var(--muted);font-size:.9rem}
+.bulletin .text-link {margin-top:22px}
+.bulletin img,.club-list img {display:block;width:100%;aspect-ratio:2.15;object-fit:cover;border-radius:10px;margin-bottom:14px}
+.bulletin h3 {margin-top:8px}
+.figures {padding:48px 0;background:#082f58;color:white}
+.figures dl,.club-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.figures dl {margin:32px 0 0}
+.figures dl div {display:flex;flex-direction:column-reverse;justify-content:end;border-left:3px solid #ef4455;padding-left:18px}
+.figures dd {font:500 3rem var(--serif);margin:0 0 6px}
+#clubs,#partenaires {padding-block:48px}
+.club-list img {aspect-ratio:1.77}
+.partner-list {display:flex;flex-wrap:wrap;gap:24px;justify-content:space-around}
+.partner-list img {width:130px;height:90px;object-fit:contain}
+.notice-link:hover,.club-list a:hover {color:var(--teal);text-decoration:underline}
+@media(max-width:1050px){
+  .bulletin {grid-template-columns:1fr;gap:36px;padding-block:40px}
+  .figures dl,.club-list {grid-template-columns:repeat(2,minmax(0,1fr));font-size:.9rem}
+  .university .welcome h1 {font-size:clamp(2rem,8.7vw,3.4rem)}
+  .welcome .wrap {padding-bottom:34px}
+  .welcome-actions {flex-wrap:wrap;gap:14px}
+  .university .campus-art {max-height:390px}
 }

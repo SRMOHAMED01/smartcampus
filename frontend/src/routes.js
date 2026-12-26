@@ -15,7 +15,7 @@ export const routes = {
 }
 
 export function isPublicPage({ pathname, hash }) {
-  return false
+  return pathname === '/' || pathname === '/index.html'
 }
 
 export function resolvePage({ pathname, hash }, role) {

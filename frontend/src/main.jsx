@@ -2,7 +2,8 @@ import React, { useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/base.css'
 import Workspace from './campus/Workspace'
-import { routes } from './routes'
+import University from './public/University'
+import { routes, isPublicPage } from './routes'
 
 function subscribe(listener) {
   window.addEventListener('popstate', listener)
@@ -24,6 +25,7 @@ function navigate(page) {
 function App() {
   const href = useSyncExternalStore(subscribe, () => location.href)
   const url = new URL(href)
+  if (isPublicPage(url)) return <University />
   return <Workspace url={url} navigate={navigate} />
 }
 
