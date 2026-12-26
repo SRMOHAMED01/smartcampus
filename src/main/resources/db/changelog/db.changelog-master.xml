@@ -9,4 +9,5 @@
     <include file="phase5-room-approval.xml" relativeToChangelogFile="true"/>
     <include file="phase6-role-constraints.xml" relativeToChangelogFile="true"/>
     <include file="phase7-admin.xml" relativeToChangelogFile="true"/>
+    <include file="campus-management.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

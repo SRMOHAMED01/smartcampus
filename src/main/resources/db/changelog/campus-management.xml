@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="campus-equipment-history" author="smartcampus">
+        <sql>
+            CREATE TABLE equipment_types (id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE);
+            CREATE TABLE room_equipment (room_id INTEGER REFERENCES study_rooms(id) ON DELETE CASCADE,
+                equipment_id INTEGER REFERENCES equipment_types(id), quantity INTEGER NOT NULL CHECK (quantity > 0),
+                PRIMARY KEY(room_id,equipment_id));
+            CREATE TABLE booking_equipment (booking_id INTEGER REFERENCES room_bookings(id),
+                equipment_id INTEGER REFERENCES equipment_types(id), quantity INTEGER NOT NULL CHECK (quantity > 0),
+                PRIMARY KEY(booking_id,equipment_id));
+            INSERT INTO equipment_types(name) SELECT DISTINCT equipment FROM study_rooms WHERE trim(equipment) != '';
+            INSERT INTO room_equipment SELECT r.id,e.id,1 FROM study_rooms r JOIN equipment_types e ON e.name=r.equipment;
+            ALTER TABLE absence_justifications ADD UNIQUE(student_id,session_id,held_on);
+            CREATE TABLE course_materials (id SERIAL PRIMARY KEY, course_id INTEGER NOT NULL REFERENCES cours(id),
+                filename VARCHAR(255) NOT NULL, content BYTEA NOT NULL);
+        </sql>
+    </changeSet>
+    <changeSet id="booking-exact-times" author="smartcampus">
+        <sql>
+            ALTER TABLE room_bookings ADD COLUMN start_time TIME, ADD COLUMN end_time TIME;
+            UPDATE room_bookings SET start_time=make_time(start_hour,0,0),end_time=make_time(end_hour,0,0);
+            ALTER TABLE room_bookings ALTER COLUMN start_time SET NOT NULL, ALTER COLUMN end_time SET NOT NULL;
+            ALTER TABLE room_bookings ADD CHECK(start_time >= TIME '08:00' AND end_time &lt;= TIME '18:00' AND start_time &lt; end_time);
+        </sql>
+    </changeSet>
+</databaseChangeLog>
