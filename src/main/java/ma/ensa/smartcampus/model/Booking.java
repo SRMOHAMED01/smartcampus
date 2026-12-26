@@ -6,9 +6,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "room_bookings", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"room_id", "day", "start_hour"}),
-        @UniqueConstraint(columnNames = {"user_id", "day", "start_hour"})})
+@Table(name = "room_bookings")
 @Getter
 @Setter
 public class Booking {
@@ -19,6 +17,8 @@ public class Booking {
     private LocalDate day;
     private int startHour;
     private int endHour;
+    private java.time.LocalTime startTime;
+    private java.time.LocalTime endTime;
     private int groupSize = 1;
     @Enumerated(EnumType.STRING)
     private BookingStatus status = BookingStatus.PENDING;
@@ -32,6 +32,8 @@ public class Booking {
         this.day = day;
         this.startHour = startHour;
         this.endHour = startHour + 1;
+        this.startTime = java.time.LocalTime.of(startHour,0);
+        this.endTime = startTime.plusHours(1);
     }
 
     public void approve() {

@@ -26,10 +26,10 @@ public class RoomCalendar {
     @Data @NoArgsConstructor @AllArgsConstructor
     public static class RoomInfo {
         private int id; private String name; private String location;
-        private int capacity; private String equipment;
+        private int capacity; private String equipment; private java.util.Map<Integer,Integer> quantities;
     }
     @Data @NoArgsConstructor @AllArgsConstructor
     public static class Slot {
-        private int room; private LocalDate day; private int hour; private Integer bookingId;
+        private int room; private LocalDate day; private int hour; private Integer bookingId; private String status; private java.time.LocalTime start; private java.time.LocalTime end;
     }
 }

@@ -19,7 +19,10 @@ public class RoomBookingAdminResponse {
     private LocalDate day;
     private Integer start;
     private Integer end;
+    private java.time.LocalTime startTime;
+    private java.time.LocalTime endTime;
     private Integer groupSize;
     private BookingStatus status;
     private String rejectionReason;
+    private java.util.Map<Integer,Integer> equipment;
 }

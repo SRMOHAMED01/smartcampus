@@ -27,6 +27,7 @@ public class RoomAdminServiceImpl implements RoomAdminService {
     private final UserRepository users;
     private final NotificationService notifications;
     private final Clock clock;
+    private final ma.ensa.smartcampus.services.EquipmentService equipment;
 
     @Override
     @Transactional(readOnly = true)
@@ -50,7 +51,7 @@ public class RoomAdminServiceImpl implements RoomAdminService {
                     booking.getUserId(),
                     users.findById(booking.getUserId()).map(User::fullName).orElse(null),
                     booking.getDay(), booking.getStartHour(), booking.getEndHour(),
-                    booking.getGroupSize(), booking.getStatus(), booking.getRejectionReason()));
+                    booking.getStartTime(), booking.getEndTime(), booking.getGroupSize(), booking.getStatus(), booking.getRejectionReason(), equipment.booking(booking.getId())));
         }
         return result;
     }
@@ -58,16 +59,20 @@ public class RoomAdminServiceImpl implements RoomAdminService {
     @Override
     @Transactional
     public void approve(int bookingId) {
-        Booking booking = bookings.findById(bookingId)
+        Booking booking = bookings.findLockedById(bookingId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Réservation introuvable."));
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "Cette réservation n'est plus en attente.");
         }
         Room room = rooms.findLockedById(booking.getRoomId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Salle introuvable."));
-        if (groupExceedsCapacity(room, booking) || hasConflict(room, booking)) {
+        users.findLockedById(booking.getUserId()).orElseThrow(() -> ApiException.invalid("Utilisateur introuvable."));
+        var window = new ma.ensa.smartcampus.rooms.BookingWindow(LocalDateTime.now(clock));
+        if (!room.isBookable() || !window.allows(booking.getDay(), booking.getStartTime(), booking.getEndTime())
+                || groupExceedsCapacity(room, booking) || hasConflict(room, booking)) {
             throw new ApiException(HttpStatus.CONFLICT, "Conflit détecté lors de l'approbation.");
         }
+        equipment.validate(room.getId(), equipment.booking(bookingId));
         booking.approve();
         bookings.save(booking);
         notifications.notify(booking.getUserId(), null, "BOOKING_APPROVED",
@@ -80,7 +85,7 @@ public class RoomAdminServiceImpl implements RoomAdminService {
         if (reason == null || reason.isBlank()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Un motif de rejet est requis.");
         }
-        Booking booking = bookings.findById(bookingId)
+        Booking booking = bookings.findLockedById(bookingId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Réservation introuvable."));
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new ApiException(HttpStatus.CONFLICT, "Cette réservation n'est plus en attente.");
@@ -97,8 +102,8 @@ public class RoomAdminServiceImpl implements RoomAdminService {
     public void expirePending() {
         LocalDateTime now = LocalDateTime.now(clock);
         for (Booking booking : bookings.findByStatusOrderByDayAscStartHourAsc(BookingStatus.PENDING)) {
-            if (booking.getDay().atTime(booking.getStartHour(), 0).isBefore(now)) {
-                booking.expire();
+            if (booking.getDay().atTime(booking.getStartTime()).isBefore(now)) {
+                bookings.expireIfPending(booking.getId());
             }
         }
     }
@@ -108,15 +113,15 @@ public class RoomAdminServiceImpl implements RoomAdminService {
     }
 
     private boolean hasConflict(Room room, Booking booking) {
-        if (bookings.approvedConflicts(room.getId(), booking.getDay(),
-                booking.getStartHour(), booking.getEndHour()) > 0) return true;
+        if (bookings.approvedConflicts(room.getId(), booking.getUserId(), booking.getDay(),
+                booking.getStartTime(), booking.getEndTime()) > 0) return true;
         if (bookings.timetableConflicts(room.getId(), frenchDay(booking.getDay()),
-                booking.getStartHour(), booking.getEndHour()) > 0) return true;
+                booking.getStartTime(), booking.getEndTime()) > 0) return true;
         return bookings.examConflicts(room.getId(), booking.getDay(),
-                booking.getStartHour(), booking.getEndHour()) > 0;
+                booking.getStartTime(), booking.getEndTime()) > 0;
     }
 
-    private String frenchDay(java.time.LocalDate day) {
+    static String frenchDay(java.time.LocalDate day) {
         return switch (day.getDayOfWeek()) {
             case MONDAY -> "LUNDI";
             case TUESDAY -> "MARDI";

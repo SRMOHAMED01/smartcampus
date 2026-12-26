@@ -16,9 +16,16 @@ public class BookingRequest {
     @NotNull
     private LocalDate day;
     @Min(8) @Max(17)
-    private int hour;
+    private Integer hour;
+    private java.time.LocalTime start;
+    private java.time.LocalTime end;
+
+    private java.util.Map<Integer,Integer> equipment = new java.util.LinkedHashMap<>();
+    @Positive
+    private int groupSize = 1;
 
     public int room() { return room; }
     public LocalDate day() { return day; }
-    public int hour() { return hour; }
+    public java.time.LocalTime start() { return start != null ? start : hour == null ? null : java.time.LocalTime.of(hour,0); }
+    public java.time.LocalTime end() { return end != null ? end : start == null && hour != null ? start().plusHours(1) : null; }
 }

@@ -18,6 +18,18 @@ class BookingWindowTest {
         assertFalse(window.allows(window.today().plusDays(7), 8));
     }
 
+    @Test void rejectsSaturdayAndSunday() {
+        assertFalse(window.allows(window.today().plusDays(2), 12));
+        assertFalse(window.allows(window.today().plusDays(3), 12));
+    }
+
+    @Test void checksBothMinuteBoundaries() {
+        var day = window.today().plusDays(1);
+        assertFalse(window.allows(day, java.time.LocalTime.of(7,59), java.time.LocalTime.of(9,0)));
+        assertFalse(window.allows(day, java.time.LocalTime.of(17,0), java.time.LocalTime.of(18,1)));
+        assertTrue(window.allows(day, java.time.LocalTime.of(8,0), java.time.LocalTime.of(18,0)));
+    }
+
     @Test void respectsOpeningAndClosingTimes() {
         var tomorrow = window.today().plusDays(1);
         assertFalse(window.allows(tomorrow, 7));
