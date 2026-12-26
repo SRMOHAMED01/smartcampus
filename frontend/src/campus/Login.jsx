@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
-import campus from '../assets/campus.webp'
+import { roles } from '../shared/format'
 import Brand from '../shared/Brand'
 import { request } from '../shared/api'
 
@@ -8,6 +8,7 @@ export default function Login({ refresh, expired }) {
   const [error, setError] = useState(
     expired ? 'Votre session a expiré. Reconnectez-vous pour continuer.' : '',
   )
+  const [role, selectRole] = useState('ETUDIANT')
   const [busy, setBusy] = useState(false)
   const [show, reveal] = useState(false)
   useEffect(() => {
@@ -21,7 +22,8 @@ export default function Login({ refresh, expired }) {
     try {
       const body = new URLSearchParams(new FormData(event.currentTarget))
       await request('/login', { method: 'POST', body })
-      refresh()
+      if (['/login', '/connexion'].includes(location.pathname)) location.replace('/campus')
+      else refresh()
     } catch (error) {
       setError(error.message)
     } finally {
@@ -33,12 +35,17 @@ export default function Login({ refresh, expired }) {
       <section>
         <div className="login-top">
           <Brand />
-          <strong className="wordmark">SmartCampus</strong>
+          <a className="text-link" href="/">← Accueil</a>
         </div>
         <form onSubmit={login}>
-          <span className="kicker">Espace universitaire</span>
+          <span className="kicker">SmartCampus</span>
           <h1>Bienvenue<span>.</span></h1>
-          <p>Utilisez votre adresse @usms.ac.ma pour vous connecter.</p>
+          <div className="role-picker" role="group" aria-label="Votre espace">
+            {Object.entries(roles).map(([key, label]) =>
+              <button key={key} type="button" aria-pressed={key === role}
+                onClick={() => { selectRole(key); setError('') }}>{label}</button>)}
+          </div>
+          <input type="hidden" name="role" value={role} />
           <label htmlFor="email">Adresse universitaire</label>
           <div className="input-icon">
             <Mail />
@@ -78,7 +85,7 @@ export default function Login({ refresh, expired }) {
         <small>ENSA Khouribga · Université Sultan Moulay Slimane</small>
       </section>
       <figure className="campus-photo">
-        <img src={campus} alt="Campus de l’ENSA Khouribga" />
+        <img src="/jardin.jpg" alt="Campus de l’ENSA Khouribga" />
         <figcaption>École nationale des<br />sciences appliquées
           <small>Khouribga, Maroc</small>
         </figcaption>

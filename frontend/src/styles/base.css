@@ -97,3 +97,14 @@ label {font-weight:650;font-size:.91rem}
 }
 @media(prefers-reduced-motion:no-preference) {html {scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+
+.brand img.school-logo {width:98px;height:62px;object-fit:contain}
+.role-picker {display:flex;background:#e6ecef;padding:4px;border-radius:10px;margin:24px 0 12px}
+.role-picker button {flex:1;padding:11px 5px;color:#42536c;font-size:.85rem;border-radius:7px}
+.role-picker [aria-pressed=true] {background:white;color:#004b90;box-shadow:0 1px 5px #1235}
+.login,.university {--teal:#004b90;--deep:#063969;--gold:#d10b25;--ink:#102f51;--mint:#e9f2fa}
+@media(max-width:600px){
+  .brand img.school-logo {width:76px;height:52px}
+  .role-picker button {font-size:.76rem}
+  .portal-top .wrap {gap:6px}
+}

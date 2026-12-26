@@ -168,7 +168,7 @@ dialog .exit {position:absolute;right:18px;top:18px}
 .notification-item.unread {background:var(--mint)}
 .portal nav {flex-wrap:nowrap;gap:clamp(10px,1.15vw,20px)}
 .portal nav a {padding:12px 0;font-size:.85rem;gap:6px}
-.portal .overview {background:linear-gradient(95deg,#063e3f 24%,#073c3ee3 65%,#073c3eba),url('../assets/campus.webp') center 52%/cover;padding-block:36px}
+.portal .overview {background:linear-gradient(95deg,#063e3f 24%,#073c3ee3 65%,#073c3eba),url('/mobilite.jpg') center 52%/cover;padding-block:36px}
 .portal .overview h2 {font-size:clamp(1.8rem,3vw,2.7rem)}
 .portal .panel,.portal .lesson,.portal .gradeRow {border-radius:11px}
 .portal .record {grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}

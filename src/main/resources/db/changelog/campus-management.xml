@@ -27,4 +27,11 @@
             ALTER TABLE room_bookings ADD CHECK(start_time >= TIME '08:00' AND end_time &lt;= TIME '18:00' AND start_time &lt; end_time);
         </sql>
     </changeSet>
+    <changeSet id="user-session-version" author="smartcampus">
+        <addColumn tableName="users">
+            <column name="session_version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

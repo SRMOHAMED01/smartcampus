@@ -9,6 +9,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 public final class CampusPrincipal extends org.springframework.security.core.userdetails.User {
     private static final long serialVersionUID = 1L;
     private final int id;
+    private final long sessionVersion;
     private final String name;
     private final RoleEnum role;
     private final String program;
@@ -17,6 +18,7 @@ public final class CampusPrincipal extends org.springframework.security.core.use
     public CampusPrincipal(User user) {
         super(user.getEmail(), user.getPassword(), AuthorityUtils.createAuthorityList("ROLE_" + user.getRole()));
         id = user.getId();
+        sessionVersion = user.getSessionVersion();
         name = user.fullName();
         role = user.getRole();
         program = user.getFiliere();

@@ -15,6 +15,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")
     Optional<User> findLockedById(int id);
+    boolean existsByIdAndActiveTrueAndSessionVersionAndRole(int id, long sessionVersion, RoleEnum role);
     List<User> findByRole(RoleEnum role);
 
     @Query("select u.password from User u where u.id = :id")
@@ -24,6 +25,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query("""
             update User u
             set u.password = :password,
+                u.sessionVersion = u.sessionVersion + 1,
                 u.failedAttempts = 0,
                 u.lockedUntil = null
             where u.id = :id

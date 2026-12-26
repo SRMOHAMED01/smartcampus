@@ -12,7 +12,7 @@ export default function Profile({ user }) {
     <button onClick={() => setEditing(true)}>Changer mon mot de passe</button>
     {message && <p role="status">{message}</p>}
     {editing && <MutationForm title="Changer mon mot de passe" close={() => setEditing(false)}
-      onSuccess={setMessage} save={values => request('/api/v1/account/password', {
+      onSuccess={() => location.replace('/login')} save={values => request('/api/v1/account/password', {
         method: 'PUT', body: Object.fromEntries(values)
       })}>
       <label>Mot de passe actuel<input required name="currentPassword" type="password" autoComplete="current-password" /></label>

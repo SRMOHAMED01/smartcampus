@@ -21,6 +21,8 @@ public class User {
     private String prenom;
     private String filiere;
     private String groupe;
+    @Version
+    private long sessionVersion;
     private boolean active = true;
     @Column(name = "failed_attempts")
     private int failedAttempts;

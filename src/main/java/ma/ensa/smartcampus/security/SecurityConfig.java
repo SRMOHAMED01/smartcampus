@@ -13,11 +13,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import java.io.IOException;
+import ma.ensa.smartcampus.repositories.UserRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final ObjectMapper mapper;
+    private final UserRepository users;
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -27,10 +32,30 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http
+                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                        + "img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; "
+                        + "base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
+                .addFilterBefore((request, response, chain) -> {
+                    var req = (jakarta.servlet.http.HttpServletRequest) request;
+                    var auth = SecurityContextHolder.getContext().getAuthentication();
+                    if (auth != null && auth.getPrincipal() instanceof CampusPrincipal user
+                            && !users.existsByIdAndActiveTrueAndSessionVersionAndRole(
+                                    user.getId(), user.getSessionVersion(), user.getRole())) {
+                        new SecurityContextLogoutHandler().logout(req, (HttpServletResponse) response, auth);
+                        if (req.getServletPath().startsWith("/api/") || req.getServletPath().startsWith("/swagger")
+                                || req.getServletPath().startsWith("/v3/")) {
+                            error((HttpServletResponse) response, 401, "Session expirée.");
+                            return;
+                        }
+                    }
+                    chain.doFilter(request, response);
+                }, AuthorizationFilter.class)
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/csrf").permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRATEUR")
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
+                                "/v3/api-docs.yaml", "/api/v1/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades", "/api/v1/grades/**")
                             .hasRole("PROFESSEUR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/rooms").hasAnyRole("ETUDIANT", "PROFESSEUR", "ADMINISTRATEUR")
@@ -40,7 +65,15 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .formLogin(login -> login.loginPage("/campus").loginProcessingUrl("/login")
                         .usernameParameter("email")
-                        .successHandler((req, res, auth) -> res.setStatus(204))
+                        .successHandler((req, res, auth) -> {
+                            String role = req.getParameter("role");
+                            if (role != null && !((CampusPrincipal) auth.getPrincipal()).getRole().name().equals(role)) {
+                                new SecurityContextLogoutHandler().logout(req, res, auth);
+                                error(res, 403, "Sélectionnez l’espace associé à votre compte.");
+                                return;
+                            }
+                            res.setStatus(204);
+                        })
                         .failureHandler((req, res, ex) -> {
                             if (ex instanceof AuthenticationServiceException) {
                                 error(res, 503, "Service indisponible.");
