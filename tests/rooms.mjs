@@ -60,6 +60,8 @@ assert.deepEqual(attempts.map(r => r.status), [201, 201])
 const admin = await login('admin@usms.ac.ma')
 const ids = await Promise.all([student, professor].map(async cookie =>
   (await list(cookie)).schedule.slots.find(s => s.day === day && s.hour === 10 && s.status === 'PENDING').bookingId))
+// Initialize the session token before racing the approval writes.
+assert.equal((await request('/api/v1/csrf', {headers: {cookie: admin}})).status, 200)
 const decisions = await Promise.all(ids.map(id =>
   request('/api/v1/admin/room-bookings/' + id + '/approve', {method: 'POST', headers: {cookie: admin}})))
 assert.deepEqual(decisions.map(r => r.status).sort(), [200, 409])
@@ -67,7 +69,7 @@ const losingIndex = decisions.findIndex(r => r.status === 409)
 assert.equal((await cancel([student, professor][losingIndex], ids[losingIndex])).status, 200)
 const [owner, other] = decisions[0].status === 200 ? [student, professor] : [professor, student]
 const id = (await list(owner)).schedule.slots.find(
-  (s) => s.room === 1 && s.day === day && s.hour === 10,
+  (s) => s.room === 1 && s.day === day && s.hour === 10 && s.status === 'APPROVED',
 ).bookingId
 assert.ok(id)
 assert.equal(
@@ -77,10 +79,8 @@ assert.equal(
 assert.equal((await reserve(owner, 2, day, 10)).status, 409)
 assert.equal((await cancel(other, id)).status, 404)
 assert.equal((await cancel(owner, id)).status, 200)
-assert.equal(
-  (await list(owner)).schedule.slots.some((s) => s.bookingId === id),
-  false,
-)
+const history = await (await request('/api/v1/bookings/mine', {headers: {cookie: owner}})).json()
+assert.equal(history.find(row => row.bookingId === id).status, 'CANCELLED')
 assert.equal((await request('/logout', { method: 'POST', headers: { cookie: owner } })).status, 204)
 assert.equal((await request('/api/v1/rooms', { headers: { cookie: owner } })).status, 401)
 console.log(
