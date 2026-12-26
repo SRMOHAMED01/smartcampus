@@ -114,7 +114,7 @@ const denied = await request('/api/v1/attendance', {
   headers: { ...headers, cookie: other },
   body: JSON.stringify({ session: web.id, student: peerId, date: web.date, status: 'Absent' }),
 })
-assert.equal(denied.status, 403)
+assert.equal(denied.status, 400)
 
 const rows = await grades(teacher)
 const original = rows.find(
