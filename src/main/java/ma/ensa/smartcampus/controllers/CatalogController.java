@@ -26,9 +26,11 @@ public class CatalogController {
         catalog.delete(actor,key,id);
         return new Message("Suppression enregistrée.");
     }
+    public record EquipmentRequest(String name) {}
+
     @PostMapping("/equipment")
-    public Message equipment(@AuthenticationPrincipal CampusPrincipal actor,@RequestBody Map<String,String> values) {
-        catalog.createEquipment(actor,values.get("name"));
+    public Message equipment(@AuthenticationPrincipal CampusPrincipal actor,@RequestBody EquipmentRequest values) {
+        catalog.createEquipment(actor,values.name());
         return new Message("Équipement créé.");
     }
 }

@@ -11,7 +11,7 @@ import ma.ensa.smartcampus.model.*;
 import ma.ensa.smartcampus.repositories.*;
 import ma.ensa.smartcampus.security.CampusPrincipal;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
+import ma.ensa.smartcampus.repositories.RoomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -29,7 +29,7 @@ public class CsvService {
     private final AuditLogRepository audits;
     private final PlatformTransactionManager transactions;
     private final EntityManager entities;
-    private final JdbcTemplate db;
+    private final RoomRepository rooms;
 
     private static final Map<String,String> headers = Map.of(
         "users","email,password,role,nom,prenom,filiere,groupe",
@@ -121,7 +121,7 @@ public class CsvService {
                 kind.equals("students") ? "ETUDIANT" : r.get("role"),r.get("nom"),r.get("prenom"),r.get("filiere"),r.get("groupe")));
             case "rooms" -> {
                 if (r.get("name").isBlank() || r.get("location").isBlank() ||
-                    db.queryForObject("select count(*) from study_rooms where lower(name)=lower(?)",Integer.class,r.get("name"))>0)
+                    rooms.existsByNameIgnoreCase(r.get("name")))
                     throw ApiException.invalid("Salle vide ou déjà existante.");
                 admins.createRoom(actor,new RoomRequest(r.get("name"),r.get("location"),Integer.valueOf(r.get("capacity")),"",true));
             }
