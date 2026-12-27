@@ -6,7 +6,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { bookingDay, calendar, matchingRooms, intervalAvailable, clockTime } from '../planning'
+import { bookingDay, calendar, matchesRoom, matchingRooms, intervalAvailable, clockTime } from '../planning'
 import { useResource } from '../shared/useResource'
 import Feedback from '../shared/Feedback'
 import { request } from '../shared/api'
@@ -92,7 +92,7 @@ function RoomSearch({ data, select, active }) {
     ? rooms.filter(room => room.capacity >= capacity && intervalAvailable(data,day,room.id,start,end)).map(room => ({ room,hours: [start] }))
     : matchingRooms(data, day, { capacity })
   const visible = candidates.filter(({ room }) =>
-    (room.name + ' ' + room.location).toLowerCase().includes(roomQuery.trim().toLowerCase()) &&
+    matchesRoom(room, roomQuery) &&
     Object.entries(needs).every(([id,n]) => (room.quantities?.[id] || 0) >= n))
 
   return (
@@ -113,7 +113,7 @@ function RoomSearch({ data, select, active }) {
         <h2>
           {visible.length} salle{visible.length === 1 ? '' : 's'}
         </h2>
-        <label className="room-search">Salle ou département<input type="search" placeholder="F12, Amphi, Génie…"
+        <label className="room-search">Salle ou département<input type="search" placeholder="C, Info1, F12, Génie…"
           value={roomQuery} onChange={event => findRoom(event.target.value)} /></label>
         <label>Début<input type="time" min="08:00" max="18:00" value={start} onChange={e => setStart(e.target.value)} /></label>
         <label>Fin<input type="time" min="08:00" max="18:00" value={end} onChange={e => setEnd(e.target.value)} /></label>

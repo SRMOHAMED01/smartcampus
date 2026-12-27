@@ -37,6 +37,17 @@ export function upcomingBookings({ now, schedule }) {
     && slot.day + 'T' + (slot.start || clockTime(slot.hour)).slice(0, 5) > now.slice(0, 16))
 }
 
+function searchKey(text) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+}
+
+export function matchesRoom(room, query) {
+  const key = searchKey(query)
+  if (/^[a-f]$/.test(key)) return room.name.startsWith(key.toUpperCase()) && /^.[0-9]/.test(room.name)
+    || (key === 'c' && /^Info[12]$/.test(room.name))
+  return searchKey(room.name + ' ' + room.location).includes(key)
+}
+
 export function matchingRooms(data, day, { capacity, equipment, hour }) {
   return data.schedule.rooms
     .filter((room) => room.capacity >= capacity && (!equipment || room.equipment === equipment))

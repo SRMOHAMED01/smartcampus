@@ -3,11 +3,22 @@ import assert from 'node:assert/strict'
 import {
   available,
   calendar,
+  matchesRoom,
   matchingRooms,
   upcomingBookings,
   weekStart,
   groupSessions,
 } from '../src/planning.js'
+
+test('room search distinguishes blocks from department text and ignores accents', () => {
+  const rooms = ['C01', 'C02', 'Info1', 'Info2', 'A1', 'Amphi 1', 'B3']
+    .map(name => ({ name, location: name === 'B3' ? 'Cybersécurité' : '' }))
+  const find = query => rooms.filter(room => matchesRoom(room, query)).map(room => room.name)
+  assert.deepEqual(find(' c '), ['C01', 'C02', 'Info1', 'Info2'])
+  assert.deepEqual(find('A'), ['A1'])
+  assert.deepEqual(find('cybersecurite'), ['B3'])
+  assert.deepEqual(find('info2'), ['Info2'])
+})
 
 test('dates use campus time across year boundaries', () => {
   assert.deepEqual(calendar('2026-12-31T23:58', 2), ['2026-12-31', '2027-01-01'])
