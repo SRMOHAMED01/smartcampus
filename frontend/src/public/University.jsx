@@ -13,11 +13,6 @@ import {
   Phone,
   UserRound,
   X,
-  Zap,
-  CodeXml,
-  Leaf,
-  RadioTower,
-  BrainCircuit,
 } from 'lucide-react'
 import CampusNews, { CampusLife } from './CampusNews'
 import Brand from '../shared/Brand'
@@ -38,30 +33,16 @@ const links = {
 const shortcuts = [
   [CalendarDays, 'Emploi du temps', routes.week],
   [ClipboardList, 'Notes et absences', routes.grades],
-  [DoorOpen, 'Salles d’étude', routes.rooms],
+  [DoorOpen, 'Réserver une salle', routes.rooms],
   [LayoutGrid, 'E-services ENSAK', 'http://ensak.usms.ac.ma/app'],
 ]
 const programs = [
-  [Zap, 'GE', 'Génie électrique', 'Automatismes, électronique et systèmes embarqués.'],
-  [CodeXml, 'GI', 'Génie informatique', 'Conception de logiciels et de systèmes informatiques.'],
-  [
-    Leaf,
-    'GPEE',
-    'Génie des procédés, énergie et environnement',
-    'Transformation industrielle et maîtrise des impacts environnementaux.',
-  ],
-  [
-    RadioTower,
-    'GRT',
-    'Génie des réseaux et télécommunications',
-    'Conception et exploitation des réseaux de communication.',
-  ],
-  [
-    BrainCircuit,
-    'IID',
-    'Informatique et ingénierie des données',
-    'Analyse de données, apprentissage statistique et intelligence artificielle.',
-  ],
+  ['Génie électrique', 'Électronique, réseaux électriques et commande des systèmes embarqués.'],
+  ['Génie industriel', 'Production, qualité, logistique et optimisation des chaînes industrielles.'],
+  ['Cybersécurité', 'Protection des infrastructures, des réseaux et des télécommunications.'],
+  ['Génie informatique', 'Ingénierie logicielle et systèmes autonomes. Options cloud et sécurité ou développement web.'],
+  ['Management et gouvernance des systèmes d’information', 'Pilotage des projets numériques, stratégie et gouvernance des données.'],
+  ['Génie des procédés et énergies renouvelables', 'Transformation de la matière, efficacité énergétique et énergies renouvelables.'],
 ]
 
 function Header() {
@@ -168,13 +149,11 @@ export default function University() {
               Programmes et admission <ArrowUpRight />
             </a>
           </div>
-          <div className="programs">
-            {programs.map(([Icon, code, title, description]) => (
-              <article key={code}>
-                <div>
-                  <Icon />
-                  <strong>{code}</strong>
-                </div>
+          <img className="engineering-art" src="/ingenierie.png" loading="lazy"
+            alt="Moteur électrique, robot industriel, microprocesseur, éoliennes et unité de transformation" />
+          <div className="tracks">
+            {programs.map(([title, description]) => (
+              <article key={title}>
                 <h3>{title}</h3>
                 <p>{description}</p>
               </article>
@@ -209,6 +188,13 @@ export default function University() {
               <br />
               Khouribga, Maroc
             </p>
+          </div>
+          <div>
+            <h2>Liens utiles</h2>
+            <a href="#professeurs">Annuaire</a>
+            <a href="#clubs">Vie associative</a>
+            <a href={official + 'events/'}>Agenda</a>
+            <a href="/connexion">Mon espace</a>
           </div>
           <small>
             SmartCampus · Projet universitaire de démonstration · Données publiques de l’ENSAK

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import contacts from './contacts.json'
 import faculty from '../faculty.json'
 import { initials, normalize, official } from '../shared/format'
 
@@ -15,7 +16,7 @@ export default function Directory() {
   const terms = normalize(query.trim()).split(/\s+/)
   const results = faculty.filter(
     ([name, dept]) =>
-      (!department || department === dept) && terms.every((term) => normalize(name).includes(term)),
+      (!department || department === dept) && terms.every((term) => normalize(name + ' ' + (contacts[name] || '')).includes(term)),
   )
   const total = Math.ceil(results.length / pageSize)
   return (
@@ -36,7 +37,7 @@ export default function Directory() {
             <input
               type="search"
               aria-label="Nom du professeur"
-              placeholder="Rechercher un professeur"
+              placeholder="Nom ou adresse institutionnelle"
               value={query}
               onChange={(event) => {
                 search(event.target.value)
@@ -67,6 +68,7 @@ export default function Directory() {
               <div>
                 <strong>{name}</strong>
                 <small>{dept}</small>
+                {contacts[name] && <a href={'mailto:' + contacts[name]}>{contacts[name]}</a>}
               </div>
             </li>
           ))}

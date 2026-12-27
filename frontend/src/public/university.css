@@ -29,16 +29,6 @@
 .section-heading {justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:28px}
 .section-heading .text-link {margin-bottom:6px}
 .university h2 {font-size:clamp(2.2rem,3.2vw,3rem);margin-top:10px;letter-spacing:-.045em}
-.programs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.programs article {border-radius:15px;padding:22px 20px;background:var(--tint,#edf6f4);color:var(--tone,var(--teal))}
-.programs article:nth-child(2){--tint:#edf3fc;--tone:#295897}
-.programs article:nth-child(3){--tint:#f1f6e8;--tone:#4c7123}
-.programs article:nth-child(4){--tint:#fff4e4;--tone:#a55615}
-.programs article:nth-child(5){--tint:#f4f0fb;--tone:#734b9f}
-.programs article>div {display:flex;align-items:center;justify-content:space-between;letter-spacing:.06em}
-.programs article svg {width:31px;height:31px}
-.programs h3 {margin:24px 0 12px;color:var(--ink);line-height:1.25}
-.programs p {font-size:.9rem;line-height:1.55}
 .directory {background:var(--paper)}
 .directory-fields {gap:14px}
 .directory-fields label {flex:1}
@@ -62,7 +52,6 @@
   .welcome .wrap {width:80%;max-width:1480px}
 }
 @media(max-width:1150px) {
-  .programs {grid-template-columns:repeat(3,1fr)}
   .shortcuts .tile-icon {width:40px;height:40px;border-radius:11px}
   .shortcuts .tile-icon svg {width:22px;height:22px}
   .welcome {min-height:455px}
@@ -99,7 +88,6 @@
   .welcome-actions {gap:20px}
   .welcome-actions .primary {min-height:45px}
   .shortcuts {margin-top:-22px}
-  .programs {grid-template-columns:repeat(2,minmax(0,1fr))}
   .faculty-list {grid-template-columns:1fr;gap:10px}
   .directory-fields {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
   .university footer .wrap {grid-template-columns:1fr 1fr;gap:24px}
@@ -111,9 +99,6 @@
   .shortcuts a+a,.shortcuts a:nth-child(3) {border-left:none;border-top:1px solid #e7eeec}
   .shortcuts .tile-icon {width:36px;height:36px}
   .shortcuts .tile-icon svg {width:20px;height:20px}
-  .programs,.university footer .wrap {grid-template-columns:1fr}
-  .programs article {padding:18px}
-  .programs h3 {margin:15px 0 8px}
   .section-heading {gap:12px;margin-bottom:20px}
   .university h2 {margin-top:6px}
   .courses,.directory {padding-block:44px}
@@ -154,3 +139,22 @@
   .welcome-actions {flex-wrap:wrap;gap:14px}
   .university .campus-art {max-height:390px}
 }
+.engineering-art {display:block;width:100%;height:auto;border-radius:12px}
+.tracks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%;margin-top:16px}
+.tracks article {padding:22px 0;border-bottom:1px solid var(--line)}
+.tracks h3 {font-size:1.22rem;margin-bottom:8px}
+.tracks p {max-width:54ch}
+.university .shortcuts {box-shadow:0 8px 26px #0a2c5010;border-radius:10px}
+.university .shortcuts .tile-icon {color:var(--teal);background:transparent;width:auto}
+.university .figures {background:#0a3054}
+.figures dl div {border:0;border-top:1px solid #ffffff50;padding:15px 0 0;justify-content:flex-end}
+.figures dd {font:650 clamp(2rem,4vw,3.4rem) 'DM Sans';letter-spacing:-.05em}
+.directory .faculty-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.directory .faculty-list li {background:transparent;border:0;border-top:1px solid #d6dfe8;border-radius:0;padding:20px 0}
+.faculty-list li>div {min-width:0;overflow-wrap:anywhere}
+.faculty-list a {font-size:.85rem;color:var(--teal);font-weight:500}
+.faculty-list a:hover {text-decoration:underline}
+.faculty-list .avatar {width:50px;height:50px;background:#10395e;color:white;flex:none}
+.university footer {background:#0a2542}
+@media(min-width:960px){.university footer .wrap {grid-template-columns:1.3fr 1fr 1fr .7fr}}
+@media(max-width:760px){.tracks,.directory .faculty-list {grid-template-columns:1fr}}
