@@ -17,13 +17,15 @@ export function useResource(path, { interval = 0, refreshKey } = {}) {
     let timer
 
     async function load() {
+      let retry = true
       try {
         const data = await request(path, { signal })
         if (!signal.aborted) setState({ path, data })
       } catch (error) {
+        retry = !(error.status >= 400 && error.status < 500)
         if (!signal.aborted) setState({ path, error: error.message })
       } finally {
-        if (!signal.aborted && interval) timer = setTimeout(load, interval)
+        if (!signal.aborted && interval && retry) timer = setTimeout(load, interval)
       }
     }
 

@@ -17,22 +17,24 @@ export default function NotificationBell() {
     return () => document.removeEventListener('mousedown', close)
   }, [])
 
-  async function markOne(item) {
-    await request(`/api/v1/notifications/${item.id}/read`, { method: 'POST' })
+  const [failure, setFailure] = useState('')
+  const error = failure || latest.error || unread.error
+
+  function refresh() {
+    setFailure('')
     unread.reload()
     latest.reload()
   }
 
-  async function markAll() {
-    await request('/api/v1/notifications/read-all', { method: 'POST' })
-    unread.reload()
-    latest.reload()
-  }
-
-  function follow(item) {
-    markOne(item).finally(() => {
-      if (item.link) location.href = item.link
-    })
+  async function mark(item) {
+    try {
+      const action = item ? item.id + '/read' : 'read-all'
+      if (!item?.read) await request('/api/v1/notifications/' + action, { method: 'POST' })
+      refresh()
+      if (item?.link) location.href = item.link
+    } catch (exception) {
+      setFailure(exception.message)
+    }
   }
 
   const count = unread.data?.count || 0
@@ -42,19 +44,21 @@ export default function NotificationBell() {
       <button className="icon-button" aria-label={`Notifications, ${count} non lues`}
         aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <Bell />
-        {count > 0 && <b>{count}</b>}
+        {error && <b>!</b>}
+        {!error && count > 0 && <b>{count}</b>}
       </button>
       {open && (
         <div className="notification-dropdown">
           <div className="notification-header">
             <strong>Notifications</strong>
-            {count > 0 && <button onClick={markAll}>Tout marquer comme lu</button>}
+            {count > 0 && <button onClick={() => mark()}>Tout marquer comme lu</button>}
           </div>
-          {!latest.data && <p>Chargement…</p>}
+          {error && <p role="alert">{error} <button onClick={refresh}>Réessayer</button></p>}
+          {!error && !latest.data && <p>Chargement…</p>}
           {latest.data && !items.length && <p>Aucune notification.</p>}
           {items.map((item) => (
             <button className={item.read ? 'notification-item' : 'notification-item unread'}
-              key={item.id} onClick={() => follow(item)}>
+              key={item.id} onClick={() => mark(item)}>
               <strong>{item.title}</strong>
               <span>{item.message}</span>
             </button>

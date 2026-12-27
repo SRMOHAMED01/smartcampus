@@ -82,7 +82,7 @@ function RoomSearch({ data, select, active }) {
   const [capacity, setCapacity] = useState(1)
   const [roomQuery, findRoom] = useState('')
   const [needs, setNeeds] = useState({})
-  const types = useResource('/api/v1/equipment')
+  const types = useResource(active ? '/api/v1/equipment' : null)
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   // Preserve the selected day and filters when visiting Mes réservations.
