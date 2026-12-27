@@ -18,7 +18,7 @@ public class RoomController {
     private final ma.ensa.smartcampus.services.EquipmentService equipment;
 
     @GetMapping("/equipment")
-    public java.util.List<java.util.Map<String,Object>> equipment() { return equipment.types(); }
+    public java.util.List<EquipmentResponse> equipment() { return equipment.types(); }
 
     @GetMapping("/admin/rooms/{id}/equipment")
     public java.util.Map<Integer,Integer> inventory(@PathVariable int id) { return equipment.room(id); }
@@ -29,15 +29,9 @@ public class RoomController {
         return new Message("Équipement enregistré.");
     }
 
-    private final org.springframework.jdbc.core.JdbcTemplate db;
-
     @GetMapping("/bookings/mine")
-    public java.util.List<java.util.Map<String,Object>> mine(@AuthenticationPrincipal CampusPrincipal user) {
-        return db.queryForList("""
-                select b.id as "bookingId",b.room_id as room,r.name,b.day,b.start_time as start,b.end_time as "end",
-                       b.status,b.rejection_reason as reason from room_bookings b join study_rooms r on r.id=b.room_id
-                where b.user_id=? order by b.day desc,b.start_time desc,b.id desc
-                """, user.getId());
+    public java.util.List<BookingHistoryResponse> mine(@AuthenticationPrincipal CampusPrincipal user) {
+        return service.history(user.getId());
     }
 
     @GetMapping("/rooms")

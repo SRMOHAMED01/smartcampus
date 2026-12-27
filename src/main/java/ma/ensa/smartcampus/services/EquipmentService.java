@@ -1,36 +1,22 @@
 package ma.ensa.smartcampus.services;
 
-import java.util.LinkedHashMap;
+import ma.ensa.smartcampus.dto.EquipmentResponse;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import ma.ensa.smartcampus.exception.ApiException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import ma.ensa.smartcampus.repositories.EquipmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class EquipmentService {
-    private final JdbcTemplate db;
+    private final EquipmentRepository inventory;
 
-    public List<Map<String,Object>> types() {
-        return db.queryForList("select id,name from equipment_types order by name");
-    }
-
-    public Map<Integer,Integer> room(int id) {
-        return quantities("select equipment_id,quantity from room_equipment where room_id=?", id);
-    }
-
-    public Map<Integer,Integer> booking(int id) {
-        return quantities("select equipment_id,quantity from booking_equipment where booking_id=?", id);
-    }
-
-    private Map<Integer,Integer> quantities(String sql, int id) {
-        Map<Integer,Integer> result = new LinkedHashMap<>();
-        db.query(sql, rs -> { result.put(rs.getInt(1),rs.getInt(2)); }, id);
-        return result;
-    }
+    public List<EquipmentResponse> types() { return inventory.types(); }
+    public Map<Integer,Integer> room(int id) { return inventory.room(id); }
+    public Map<Integer,Integer> booking(int id) { return inventory.booking(id); }
 
     public void validate(int room, Map<Integer,Integer> needs) {
         if (needs == null) throw ApiException.invalid("Équipements invalides.");
@@ -43,17 +29,14 @@ public class EquipmentService {
     }
 
     public void record(int booking, Map<Integer,Integer> needs) {
-        needs.forEach((id,n) -> db.update("insert into booking_equipment values (?,?,?)", booking,id,n));
+        inventory.record(booking, needs);
     }
 
     @Transactional
     public void assign(int room, Map<Integer,Integer> quantities) {
-        if (db.queryForList("select id from study_rooms where id=? for update",room).isEmpty())
-            throw ApiException.invalid("Salle introuvable.");
-        db.update("delete from room_equipment where room_id=?", room);
-        quantities.forEach((id,n) -> {
-            if (n == null || n < 1) throw ApiException.invalid("Quantité invalide.");
-            db.update("insert into room_equipment values (?,?,?)",room,id,n);
-        });
+        if (!inventory.lock(room)) throw ApiException.invalid("Salle introuvable.");
+        if (quantities.values().stream().anyMatch(n -> n == null || n < 1))
+            throw ApiException.invalid("Quantité invalide.");
+        inventory.replace(room, quantities);
     }
 }

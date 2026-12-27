@@ -24,9 +24,14 @@ public class RoomServiceImpl implements RoomService {
     private final BookingRepository bookings;
     private final UserRepository users;
     private final Clock clock;
-    private final org.springframework.jdbc.core.JdbcTemplate db;
+    private final RoomScheduleRepository schedule;
     private final ma.ensa.smartcampus.services.EquipmentService equipment;
     private final ma.ensa.smartcampus.services.NotificationService notifications;
+
+    @Override
+    public java.util.List<BookingHistoryResponse> history(int userId) {
+        return schedule.history(userId);
+    }
 
     @Override
     public RoomCalendar calendar(CampusPrincipal user) {
@@ -42,21 +47,14 @@ public class RoomServiceImpl implements RoomService {
                 slots.add(new Slot(b.getRoomId(),b.getDay(),b.getStartHour(),b.getUserId() == user.getId() ? b.getId() : null,
                         b.getStatus().name(), b.getStartTime(), b.getEndTime()));
         }
-        db.query("""
-                select r.id, e.date_examen, e.heure_debut, e.heure_fin from examens e
-                join study_rooms r on r.name=e.salle where e.date_examen between ? and ?
-                """, rs -> { slots.add(new Slot(rs.getInt(1),rs.getDate(2).toLocalDate(),rs.getTime(3).toLocalTime().getHour(),
-                        null,"APPROVED",rs.getTime(3).toLocalTime(),rs.getTime(4).toLocalTime())); },first,last);
-        db.query("""
-                select r.id,t.jour,t.heure_debut,t.heure_fin from emploi_du_temps t join study_rooms r on r.name=t.salle
-                """, rs -> {
+        slots.addAll(schedule.exams(first, last));
+        for (var lesson : schedule.lessons()) {
             for (var day=first; !day.isAfter(last); day=day.plusDays(1)) {
-                if (RoomAdminServiceImpl.frenchDay(day).equals(rs.getString(2))) {
-                    var start=rs.getTime(3).toLocalTime();
-                    slots.add(new Slot(rs.getInt(1),day,start.getHour(),null,"APPROVED",start,rs.getTime(4).toLocalTime()));
+                if (RoomAdminServiceImpl.frenchDay(day).equals(lesson.day())) {
+                    slots.add(new Slot(lesson.room(),day,lesson.start().getHour(),null,"APPROVED",lesson.start(),lesson.end()));
                 }
             }
-        });
+        }
         return new RoomCalendar(user.getName(), user.getRole(), window.now(), BookingWindow.DAYS,
                 BookingWindow.OPEN, BookingWindow.CLOSE, new Schedule(catalog, slots));
     }
