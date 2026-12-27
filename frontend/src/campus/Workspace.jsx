@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import Brand from '../shared/Brand'
 import Feedback from '../shared/Feedback'
-import { request, sessionExpired, bootstrapPath } from '../shared/api'
+import { request, sessionExpired, sessionPath } from '../shared/api'
 import { useResource } from '../shared/useResource'
 import { dateLabel, initials, roles } from '../shared/format'
 import { routes, resolvePage } from '../routes'
@@ -205,7 +205,7 @@ function Portal({ user, page, navigate }) {
 
 export default function Workspace({ url, navigate }) {
   const [expired, setExpired] = useState(false)
-  const session = useResource(expired ? null : bootstrapPath, { interval: 60000 })
+  const session = useResource(expired ? null : sessionPath, { interval: 60000 })
   const signedIn = !!session.data
 
   useEffect(() => {

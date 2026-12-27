@@ -17,9 +17,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SecurityTest {
     @Autowired MockMvc mvc;
 
-    @Test void profileRequiresSession() throws Exception {
-        mvc.perform(get("/api/v1/session")).andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
+    @Test void anonymousSessionContainsNoProfile() throws Exception {
+        mvc.perform(get("/api/v1/session")).andExpect(status().isOk())
+                .andExpect(content().json("{\"authenticated\":false}", true));
+    }
+
+    @Test void revokedPrincipalCannotExposeStaleProfile() throws Exception {
+        var removed = new ma.ensa.smartcampus.model.User();
+        removed.setId(99999);
+        removed.setEmail("removed@example.org");
+        removed.setPassword("unused");
+        removed.setRole(ma.ensa.smartcampus.model.RoleEnum.ETUDIANT);
+        var principal = new ma.ensa.smartcampus.security.CampusPrincipal(removed);
+        mvc.perform(get("/api/v1/session").with(user(principal)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.authenticated").value(false))
+                .andExpect(jsonPath("$.id").doesNotExist());
+        mvc.perform(get("/api/v1/rooms").with(user(principal))).andExpect(status().isUnauthorized());
     }
 
     @Test void loginRequiresCsrfAndRejectsUnknownAccounts() throws Exception {

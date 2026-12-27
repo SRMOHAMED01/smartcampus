@@ -20,9 +20,12 @@ public class AuthController {
         return user == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(auth.profile(user));
     }
 
+    public record SessionState(boolean authenticated,
+                               @com.fasterxml.jackson.annotation.JsonUnwrapped Profile profile) {}
+
     @GetMapping("/session")
-    public Profile session(@AuthenticationPrincipal CampusPrincipal user) {
-        return auth.profile(user);
+    public SessionState session(@AuthenticationPrincipal CampusPrincipal user) {
+        return user == null ? new SessionState(false, null) : new SessionState(true, auth.profile(user));
     }
 
     @GetMapping("/csrf")

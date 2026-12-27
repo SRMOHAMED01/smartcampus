@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AxiosError } from 'axios'
-import { bootstrapPath, client, request, sessionExpired, sessionPath } from '../src/shared/api.js'
+import { client, request, sessionExpired, sessionPath } from '../src/shared/api.js'
 
 test('login and JSON writes use Spring CSRF tokens, refreshing after login', async () => {
   const calls = []
@@ -36,7 +36,7 @@ test('expired sessions clear private data and failed writes reject', async t => 
   }
   await assert.rejects(request('/login', { method: 'POST' }), /Connexion requise/)
   assert.equal(expire.mock.callCount(), 0)
-  assert.equal(await request(sessionPath), null)
+  await assert.rejects(request(sessionPath), /Connexion requise/)
   await assert.rejects(request('/api/v1/grades', { method: 'POST' }), /Connexion requise/)
   assert.equal(expire.mock.callCount(), 2)
   await assert.rejects(request('/api/v1/rooms', { signal: AbortSignal.abort() }), {name:'AbortError'})
@@ -51,10 +51,10 @@ test('timeouts and server errors produce safe messages', async () => {
 })
 
 test('optional bootstrap distinguishes anonymous visitors from a signed-in profile', async () => {
-  assert.equal(bootstrapPath, '/api/v1/session/bootstrap')
-  client.defaults.adapter = async () => ({ status: 204 })
-  assert.equal(await request(bootstrapPath), null)
-  const data = { id: 7, role: 'ETUDIANT' }
+  assert.equal(sessionPath, '/api/v1/session')
+  client.defaults.adapter = async () => ({ status: 200, data: { authenticated: false } })
+  assert.equal(await request(sessionPath), null)
+  const data = { authenticated: true, id: 7, role: 'ETUDIANT' }
   client.defaults.adapter = async () => ({ status: 200, data })
-  assert.deepEqual(await request(bootstrapPath), data)
+  assert.deepEqual(await request(sessionPath), data)
 })

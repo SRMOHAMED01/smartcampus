@@ -11,8 +11,11 @@ async function check(path, cookie, expected = 200, method = 'GET', body) {
 }
 
 await check('session/bootstrap', null, 204)
-await check('session', null, 401)
-await check('notifications/unread-count', null, 401)
+assert.deepEqual(await check('session'), { authenticated: false })
+for (const path of ['rooms', 'materials', 'equipment', 'absences', 'absences/justifications',
+  'notifications/unread-count', 'notifications?size=10', 'bookings/mine', 'admin/users',
+  'admin/room-bookings', 'admin/room-bookings?status=PENDING', 'admin/catalog/announcements',
+  'admin/catalog/meetings']) await check(path, null, 401)
 
 const accounts = { ETUDIANT: 'etudiant', PROFESSEUR: 'prof.ahmed', ADMINISTRATEUR: 'admin' }
 let marked = 0
@@ -21,6 +24,15 @@ for (const [role, account] of Object.entries(accounts)) {
   const admin = role === 'ADMINISTRATEUR'
   const student = role === 'ETUDIANT'
   for (const path of ['session/bootstrap', 'session']) assert.equal((await check(path, cookie)).role, role)
+  assert.equal((await check('session', cookie)).authenticated, true)
+  if (!admin) {
+    for (const [method, path] of [['POST', 'admin/rooms'], ['PUT', 'admin/rooms/1'],
+      ['DELETE', 'admin/catalog/rooms/1'], ['PUT', 'admin/rooms/1/equipment'],
+      ['PUT', 'admin/users/1'], ['POST', 'rooms']]) await check(path, cookie, 403, method, '{}')
+  } else {
+    await check('admin/rooms', cookie)
+    await check('admin/rooms/1/equipment', cookie)
+  }
   const rooms = await check('rooms', cookie)
   const names = rooms.schedule.rooms.map(room => room.name)
   for (let i = 1; i <= 12; i++) assert.ok(names.includes('F' + i))

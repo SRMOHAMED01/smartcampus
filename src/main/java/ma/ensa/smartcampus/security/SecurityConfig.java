@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import java.io.IOException;
 import ma.ensa.smartcampus.repositories.UserRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 @Configuration
@@ -43,6 +43,11 @@ public class SecurityConfig {
                             && !users.existsByIdAndActiveTrueAndSessionVersionAndRole(
                                     user.getId(), user.getSessionVersion(), user.getRole())) {
                         new SecurityContextLogoutHandler().logout(req, (HttpServletResponse) response, auth);
+                        if ("GET".equals(req.getMethod()) && (req.getServletPath().equals("/api/v1/session")
+                                || req.getServletPath().equals("/api/v1/session/bootstrap"))) {
+                            chain.doFilter(request, response);
+                            return;
+                        }
                         if (req.getServletPath().startsWith("/api/") || req.getServletPath().startsWith("/swagger")
                                 || req.getServletPath().startsWith("/v3/")) {
                             error((HttpServletResponse) response, 401, "Session expirée.");
@@ -50,19 +55,21 @@ public class SecurityConfig {
                         }
                     }
                     chain.doFilter(request, response);
-                }, AuthorizationFilter.class)
+                }, AnonymousAuthenticationFilter.class)
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/csrf").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/session/bootstrap").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/session", "/api/v1/session/bootstrap")
+                            .hasAnyRole("ANONYMOUS", "ETUDIANT", "PROFESSEUR", "ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/absences").hasRole("ETUDIANT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/absences/justifications").hasRole("ETUDIANT")
                         .requestMatchers("/api/v1/materials/**").hasAnyRole("ETUDIANT", "PROFESSEUR")
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
-                                "/v3/api-docs.yaml", "/api/v1/admin/**").hasRole("ADMINISTRATEUR")
+                                "/v3/api-docs.yaml", "/api/v1/admin/**", "/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades", "/api/v1/grades/**")
                             .hasRole("PROFESSEUR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/rooms").hasAnyRole("ETUDIANT", "PROFESSEUR", "ADMINISTRATEUR")
+                        .requestMatchers("/api/v1/rooms", "/api/v1/rooms/**").denyAll()
                         .requestMatchers("/api/v1/bookings/**").hasAnyRole("ETUDIANT", "PROFESSEUR")
                         .requestMatchers("/api/v1/grades").hasAnyRole("ETUDIANT", "PROFESSEUR")
                         .requestMatchers("/api/**").authenticated()
