@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
+  FolderOpen, UserRound, Menu, X,
   CalendarCheck,
   CalendarDays,
   ClipboardList,
@@ -33,6 +34,7 @@ import Profile from './Profile'
 import Management from './Management'
 import Admin from './Admin'
 import './campus.css'
+import './portal.css'
 
 function navigationFor(role) {
   if (role === 'ETUDIANT') {
@@ -72,6 +74,7 @@ function navigationFor(role) {
 }
 
 function Portal({ user, page, navigate }) {
+  const [menu, toggle] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   async function logout() {
     try {
@@ -82,8 +85,8 @@ function Portal({ user, page, navigate }) {
     }
   }
 
-  const navigation = [...navigationFor(user.role), ['profile', Users, 'Mon profil']]
-  if (user.role !== 'ADMINISTRATEUR') navigation.push(['materials', ClipboardList, 'Supports de cours'])
+  const navigation = [...navigationFor(user.role), ['profile', UserRound, 'Mon profil']]
+  if (user.role !== 'ADMINISTRATEUR') navigation.splice(2, 0, ['materials', FolderOpen, 'Supports de cours'])
   const title = navigation.find(([key]) => key === page)?.[2] || 'Tableau de bord'
   const showRooms = page === 'mine' || page === 'rooms'
   const rooms = useResource(
@@ -99,14 +102,35 @@ function Portal({ user, page, navigate }) {
   function follow(event, key) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    toggle(false)
     navigate(key)
   }
 
   return (
-    <div className="portal">
+    <div className="portal" onKeyDown={event => { if (event.key === 'Escape') toggle(false) }}>
+      <aside id="portal-menu" className={menu ? 'rail expanded' : 'rail'}>
+        <Brand />
+        <small>Espace {roles[user.role]}</small>
+        <nav aria-label="Mon espace">
+          {navigation.map(([key, Icon, label]) => (
+            <a
+              key={key}
+              href={routes[key]}
+              aria-current={page === key ? 'page' : undefined}
+              onClick={(event) => follow(event, key)}
+            >
+              <Icon />
+              {label}
+              {key === 'mine' && rooms.data && <b>{mine.length}</b>}
+            </a>
+          ))}
+        </nav>
+      </aside>
+      {menu && <button className="veil" aria-label="Fermer le menu" onClick={() => toggle(false)} />}
       <header className="portal-top">
         <div className="wrap">
-          <Brand />
+          <button className="mobile-menu icon-button" aria-label="Menu" aria-controls="portal-menu"
+            aria-expanded={menu} onClick={() => toggle(!menu)}>{menu ? <X /> : <Menu />}</button>
           <span className="wordmark">SmartCampus</span>
           {user.role === 'ADMINISTRATEUR' && <a className="text-link" href="/swagger-ui/index.html">API</a>}
           <NotificationBell />
@@ -126,28 +150,14 @@ function Portal({ user, page, navigate }) {
         {logoutError && <p role="alert">{logoutError}</p>}
         <div className="page-title">
           <div>
-            <span className="kicker">Espace {roles[user.role]}</span>
-            <h1>{title}</h1>
+
+            <h1>{page === 'dashboard' ? 'Bonjour, ' + user.name.split(' ')[0] : title}</h1>
           </div>
           <span>
             <CalendarDays />
             {dateLabel(user.now.slice(0, 10), { dateStyle: 'full' })}
           </span>
         </div>
-        <nav aria-label="Mon espace">
-          {navigation.map(([key, Icon, label]) => (
-            <a
-              key={key}
-              href={routes[key]}
-              aria-current={page === key ? 'page' : undefined}
-              onClick={(event) => follow(event, key)}
-            >
-              <Icon />
-              {label}
-              {key === 'mine' && rooms.data && <b>{mine.length}</b>}
-            </a>
-          ))}
-        </nav>
         {page === 'dashboard' && (
           <Dashboard
             user={user}
@@ -169,7 +179,9 @@ function Portal({ user, page, navigate }) {
         )}
         {page === 'grades' && (user.role === 'ETUDIANT' ? <StudentGrades /> : <Grades teacher />)}
         {page === 'exams' && <Exams />}
-        {['students', 'announcements', 'meetings'].includes(page) && <Management key={page} initial={page} />}
+        {['students', 'announcements', 'meetings'].includes(page) && (
+          <Management key={page} initial={page === 'students' && location.hash === '#courses' ? 'courses' : page} />
+        )}
         {page === 'roomBookings' && (
           <Admin />
         )}
