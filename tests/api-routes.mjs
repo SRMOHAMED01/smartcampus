@@ -24,6 +24,12 @@ for (const [role, account] of Object.entries(accounts)) {
   const rooms = await check('rooms', cookie)
   const names = rooms.schedule.rooms.map(room => room.name)
   for (let i = 1; i <= 12; i++) assert.ok(names.includes('F' + i))
+  for (const name of 'A1 A2 A3 B1 B2 B3 C01 C02 Info1 Info2 D1 D2 D3 E1 E2 E3'.split(' ')) {
+    assert.equal(names.filter(value => value === name).length, 1, name)
+  }
+  for (const room of rooms.schedule.rooms.filter(r => /^(C0|Info)[12]$/.test(r.name))) {
+    assert.equal(room.location, 'Mathématiques et informatique')
+  }
   assert.ok(!names.some(name => name.startsWith('Bureau')))
   assert.ok(Array.isArray(await check('equipment', cookie)))
   for (const path of ['materials', 'bookings/mine']) await check(path, cookie, admin ? 403 : 200)

@@ -37,4 +37,7 @@
     <changeSet id="ensak-room-catalog" author="smartcampus">
         <sqlFile path="ensak-rooms.sql" relativeToChangelogFile="true"/>
     </changeSet>
+    <changeSet id="ensak-numbered-classrooms" author="smartcampus">
+        <sqlFile path="numbered-classrooms.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>
