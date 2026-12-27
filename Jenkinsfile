@@ -29,7 +29,7 @@ pipeline {
         stage('Build Java and React image') {
             steps {
                 sh '''
-                    docker compose build api
+                    docker compose build api frontend
                     container=$(docker create "smartcampus:$IMAGE_TAG")
                     trap 'docker rm "$container" >/dev/null' EXIT
                     docker cp "$container:/app/smartcampus.jar" target/smartcampus.jar

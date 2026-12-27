@@ -1,6 +1,16 @@
 name: smartcampus
 
 services:
+  frontend:
+    build: ./frontend
+    image: smartcampus-frontend:${IMAGE_TAG:-1.0}
+    ports:
+      - "${FRONTEND_PORT:-3000}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
   api:
     build: .
     image: smartcampus:${IMAGE_TAG:-1.0}
