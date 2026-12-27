@@ -1,6 +1,50 @@
 # SmartCampus · ENSA Khouribga
 
-SmartCampus est un projet universitaire de démonstration pour l’ENSA Khouribga. React et Vite fournissent l’interface. Spring Boot 3.5, Spring Security, Spring Session JDBC et PostgreSQL gèrent l’API et les sessions.
+**Portail universitaire de démonstration · Gestion pédagogique et réservation de salles**
+
+Un étudiant veut travailler avec son groupe dans une salle informatique. Comment savoir si la salle est libre, obtenir une autorisation et retrouver la décision sans contacter plusieurs services ? SmartCampus réunit le planning, les demandes de réservation et leur suivi dans un même portail. Le même compte donne accès aux cours, aux résultats et aux démarches liées aux absences.
+
+[Présentation et rapport](docs/rapport-soutenance.md) · [Démarrage](#lancer-la-démonstration) · [Matrice des API](docs/api-verification.md) · [Déploiement](k8s/README.md)
+
+## Objectifs du projet
+
+- **Étudiant** — retrouver sa prochaine séance, ses supports, ses notes publiées et les démarches en attente.
+- **Professeur** — gérer l’appel et les évaluations de ses cours, partager des documents et examiner les justificatifs.
+- **Administration** — organiser les ressources communes, arbitrer les demandes concurrentes et suivre les opérations sensibles.
+
+Le portail public présente l’école, ses actualités, six filières, les enseignants et la vie associative. Les données pédagogiques proviennent de la base de démonstration. Ce projet universitaire ne constitue pas le système officiel de l’école.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Navigateur React] -->|Développement| V[Vite 5173]
+    V -->|Proxy API| S[Spring Boot 8080]
+    U -->|Interface intégrée au JAR| S
+    S --> A[Spring Security et contrôleurs REST]
+    A --> B[Services métier]
+    B --> R[Dépôts JPA et JDBC]
+    R --> P[(PostgreSQL)]
+    S -->|Spring Session JDBC| P
+```
+
+Le [frontend](frontend/src) adapte la navigation au rôle. Le [backend](src/main/java/ma/ensa/smartcampus) contrôle les droits à chaque requête. Les contrôleurs traduisent les requêtes HTTP, les services appliquent les règles métier et les dépôts interrogent PostgreSQL. Les migrations versionnées permettent de faire évoluer une installation existante.
+
+## Salles du campus
+
+| Bloc | Salles | Affectation dans la démonstration |
+| --- | --- | --- |
+| A | A1, A2, A3 | Génie électrique et industriel |
+| B | B1, B2, B3 | Cybersécurité |
+| C | C01, C02, Info1, Info2 | Mathématiques et informatique |
+| D | D1, D2, D3 | Bloc D |
+| E et T | E1, E2, E3, T | Génie des procédés |
+| F | F1 à F12 | Bloc F |
+| Espaces communs | Amphi 1, Amphi 2, Amphithéâtre, Bibliothèque | Campus |
+
+Dans **Salles**, saisir `C` pour regrouper les quatre salles du département ou `Info2` pour cibler une salle. La recherche accepte les mots sans accents. Les filtres de date, d’horaire, de capacité et d’équipement réduisent les résultats. Les bureaux de la direction et des responsables d’année restent hors réservation. Les capacités et les équipements sont illustratifs.
+
+## Accès rapide
 
 | Espace | Parcours |
 | --- | --- |
@@ -22,7 +66,7 @@ Ouvrez [l’accueil](http://localhost:8080/), puis [Mon espace](http://localhost
 | Rôle | Adresse | Parcours à essayer |
 | --- | --- | --- |
 | Étudiant | `etudiant@usms.ac.ma` | Consulter ses cours, ses examens, ses notes et ses absences. |
-| Professeur | `prof.ahmed@usms.ac.ma` | Faire l’appel pour une séance passée et enregistrer les notes d’un étudiant. |
+| Professeur | `prof.ahmed@usms.ac.ma` | Faire l’appel pour une séance du jour et enregistrer les notes d’un étudiant. |
 | Administrateur | `admin@usms.ac.ma` | Consulter les utilisateurs, les cours, les examens et le planning général. |
 
 Les étudiants et professeurs peuvent demander une salle du lundi au vendredi entre 8 h et 18 h, dans les sept jours à venir. Sélectionnez un horaire, une capacité et des équipements. L’administrateur approuve ou refuse la demande dans **Réservations de salles**. Le demandeur consulte la décision dans **Mes réservations** et peut annuler avant le début du créneau.
@@ -71,7 +115,7 @@ mvn clean verify
 java -jar target/smartcampus.jar
 ```
 
-Vérifiez [le serveur](http://localhost:8080/health) et [la disponibilité de la base](http://localhost:8080/ready). Une réponse vide avec le statut 200 sur `/ready` indique que les tables attendues sont accessibles.
+Vérifiez [le serveur](http://localhost:8080/health) et [la disponibilité de la base](http://localhost:8080/ready). Une réponse avec le statut 200 sur `/ready` indique que les tables attendues sont accessibles.
 
 - Pour limiter l’écoute à votre machine, définissez `BIND_ADDRESS=127.0.0.1` avant de lancer Java. Le port se règle via `PORT` ou un argument, par exemple `java -jar target/smartcampus.jar 8081`.
 - Pour le rechargement à chaud, gardez Java sur 8080 et lancez `npm --prefix frontend run dev` dans un deuxième terminal. Ouvrez l’adresse affichée par Vite. Le [proxy Vite](frontend/vite.config.js) relaie les requêtes de l’API et de connexion vers Java.
@@ -101,6 +145,7 @@ Spring Session conserve les sessions pendant quatre heures d’inactivité. Une 
 Utiliser une base de démonstration isolée. Les scripts créent des demandes, modifient des présences et des notes et ajustent temporairement la règle du jour d’appel. La variable `TEST_URL` sélectionne le serveur, par défaut `http://127.0.0.1:8080`.
 
 ```sh
+node tests/api-routes.mjs
 node tests/rooms.mjs
 node tests/attendance.mjs
 ```
@@ -109,7 +154,7 @@ node tests/attendance.mjs
 
 Flyway initialise le schéma de base, puis Liquibase applique les évolutions avant la validation JPA. Ajouter les nouvelles migrations dans [le changelog](src/main/resources/db/changelog/db.changelog-master.xml).
 
-Les avis, les chiffres, les clubs et les visuels sont issus du [site de l’ENSA Khouribga](http://ensak.usms.ac.ma/ensak/). La sélection de décembre 2026 est statique. Mettre à jour [CampusNews.jsx](frontend/src/public/CampusNews.jsx) à partir des [avis officiels](http://ensak.usms.ac.ma/ensak/category/news/). Les 65 fiches de [l’annuaire local](frontend/src/faculty.json) sont distinctes de l’effectif institutionnel de 66 enseignants-chercheurs.
+Les avis, les chiffres et les clubs se réfèrent au [site de l’ENSA Khouribga](http://ensak.usms.ac.ma/ensak/). Le panorama des formations est une illustration générée par IA. La sélection de décembre 2026 est statique. Mettre à jour [CampusNews.jsx](frontend/src/public/CampusNews.jsx) à partir des [avis officiels](http://ensak.usms.ac.ma/ensak/category/news/). Les 65 fiches de [l’annuaire local](frontend/src/faculty.json) sont distinctes de l’effectif institutionnel de 66 enseignants-chercheurs.
 
 ## Livraison
 
