@@ -85,6 +85,8 @@ Vérifiez [le serveur](http://localhost:8080/health) et [la disponibilité de la
 
 ## API et sessions
 
+La [matrice des routes et des rôles](docs/api-verification.md) décrit les appels React, les contrôleurs et les tests directs et via Vite. Le portail utilise `GET /api/v1/session/bootstrap` (204 sans connexion, 200 avec profil). Le contrôle strict `GET /api/v1/session` conserve le statut 401 sans session.
+
 Springdoc génère la [spécification OpenAPI](http://127.0.0.1:8080/v3/api-docs) depuis les contrôleurs. Swagger et le schéma exigent le rôle administrateur. Les opérations réservées aux professeurs ou étudiants nécessitent la session correspondante avec un client HTTP.
 
 1. Appeler `GET /api/v1/csrf` et conserver le cookie et la valeur `token`.
