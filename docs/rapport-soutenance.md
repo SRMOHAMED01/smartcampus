@@ -105,7 +105,7 @@ Le [schéma d’architecture](../README.md#architecture) distingue deux modes d�
 
 | Hypothèse à vérifier | Expérience reproductible | Critère de réussite |
 | --- | --- | --- |
-| Le visiteur peut ouvrir la connexion | Comparer le bootstrap et la session stricte sans cookie | 204 puis 401 |
+| Le visiteur peut ouvrir la connexion | Comparer session et notifications sans cookie | 200 avec authenticated=false puis 401 |
 | La recherche respecte les blocs | Saisir C, A et cybersecurite dans le test frontend | Les deux salles Info sont en C, les amphis ne sont pas en A |
 | Les rôles restent isolés | Exécuter [api-routes.mjs](../tests/api-routes.mjs) sur 8080 puis 5173 | Mêmes réponses directes et via Vite, refus des accès interdits |
 | Une salle ne peut être approuvée deux fois | Lancer [rooms.mjs](../tests/rooms.mjs) sur une base isolée | Une seule approbation et un conflit 409 |

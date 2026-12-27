@@ -4,8 +4,8 @@ Toutes les routes du tableau commencent par `/api/v1/`. Le proxy de `frontend/vi
 
 | Appel | Composants | Contrôleur Spring | Autorisation |
 |---|---|---|---|
-| GET session/bootstrap | Workspace | AuthController | Visiteur 204, profil connecté 200 |
-| GET session | Client strict, tests HTTP | AuthController | Connecté, sinon 401 |
+| GET session/bootstrap | Compatibilité avec les anciennes versions | AuthController | Visiteur 204, profil connecté 200 |
+| GET session | Workspace, tests HTTP | AuthController | Visiteur 200 sans profil, connecté 200 avec profil |
 | GET notifications/unread-count et notifications?size=10 | NotificationBell | NotificationController | Tous les profils, liste ouverte à la demande |
 | POST notifications/{id}/read et notifications/read-all | NotificationBell | NotificationController | Notifications du compte connecté |
 | GET rooms | Workspace | RoomController | Trois rôles, le portail admin utilise admin/rooms |

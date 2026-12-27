@@ -71,6 +71,8 @@ Ouvrez [l’accueil](http://localhost:8080/), puis [Mon espace](http://localhost
 
 Les étudiants et professeurs peuvent demander une salle du lundi au vendredi entre 8 h et 18 h, dans les sept jours à venir. Sélectionnez un horaire, une capacité et des équipements. L’administrateur approuve ou refuse la demande dans **Réservations de salles**. Le demandeur consulte la décision dans **Mes réservations** et peut annuler avant le début du créneau.
 
+Le service `frontend` publie [React sur le port 3000](http://localhost:3000) via Nginx. Son [Dockerfile](frontend/Dockerfile) produit une image indépendante. Nginx sert les fichiers compilés et relaie les appels API et la connexion vers `api:8080` sur le réseau Compose. Pour reconstruire les deux images après une mise à jour, exécutez `docker compose up -d --build --wait frontend`. Définissez `FRONTEND_PORT` si le port 3000 est occupé. Le JAR conserve son interface intégrée pour les déploiements existants.
+
 Compose publie Java sur le port **8080** et PostgreSQL sur **127.0.0.1:5433**. Le serveur Java du conteneur joint PostgreSQL via `postgres:5432`. Le premier démarrage initialise le volume `postgres_data`. Le service `migrate` applique ensuite [docker/rooms.sql](docker/rooms.sql), y compris sur une base SmartCampus existante. Sa sortie avec le code 0 est normale. Pour arrêter les services en conservant les données, utilisez `docker compose down`.
 
 ## Développer en local
@@ -129,7 +131,7 @@ Vérifiez [le serveur](http://localhost:8080/health) et [la disponibilité de la
 
 ## API et sessions
 
-La [matrice des routes et des rôles](docs/api-verification.md) décrit les appels React, les contrôleurs et les tests directs et via Vite. Le portail utilise `GET /api/v1/session/bootstrap` (204 sans connexion, 200 avec profil). Le contrôle strict `GET /api/v1/session` conserve le statut 401 sans session.
+La [matrice des routes et des rôles](docs/api-verification.md) décrit les appels React, les contrôleurs et les tests directs et via Vite. Le portail appelle `GET /api/v1/session`. Un visiteur reçoit 200 et `{"authenticated":false}`. Après connexion, la réponse contient `authenticated: true` et les champs du profil. Les appels privés restent protégés. Voir [tous les contrôleurs et leurs consommateurs React](docs/routes.md).
 
 Springdoc génère la [spécification OpenAPI](http://127.0.0.1:8080/v3/api-docs) depuis les contrôleurs. Swagger et le schéma exigent le rôle administrateur. Les opérations réservées aux professeurs ou étudiants nécessitent la session correspondante avec un client HTTP.
 
@@ -149,6 +151,8 @@ node tests/api-routes.mjs
 node tests/rooms.mjs
 node tests/attendance.mjs
 ```
+
+Avec Python, Playwright et Chrome installés, lancez `python tests/browser-console.py` sur la base de démonstration. Le scénario utilise Vite sur 5173 par défaut. Définissez `TEST_URL=http://127.0.0.1:3000` pour tester Nginx. Il vérifie le chargement des polices, le retour 404 pour une police inexistante, la connexion des trois rôles, les pages autorisées et les rubriques administratives.
 
 ## Données et maintenance
 
