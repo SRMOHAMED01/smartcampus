@@ -1,5 +1,6 @@
 package ma.ensa.smartcampus.controllers;
 
+import org.springframework.http.ResponseEntity;
 import lombok.RequiredArgsConstructor;
 import ma.ensa.smartcampus.dto.Profile;
 import ma.ensa.smartcampus.security.CampusPrincipal;
@@ -13,6 +14,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService auth;
+
+    @GetMapping("/session/bootstrap")
+    public ResponseEntity<Profile> bootstrap(@AuthenticationPrincipal CampusPrincipal user) {
+        return user == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(auth.profile(user));
+    }
 
     @GetMapping("/session")
     public Profile session(@AuthenticationPrincipal CampusPrincipal user) {

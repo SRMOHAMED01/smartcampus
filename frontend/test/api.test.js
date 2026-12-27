@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AxiosError } from 'axios'
-import { client, request, sessionExpired, sessionPath } from '../src/shared/api.js'
+import { bootstrapPath, client, request, sessionExpired, sessionPath } from '../src/shared/api.js'
 
 test('login and JSON writes use Spring CSRF tokens, refreshing after login', async () => {
   const calls = []
@@ -48,4 +48,13 @@ test('timeouts and server errors produce safe messages', async () => {
   await assert.rejects(request(sessionPath), /Délai dépassé/)
   client.defaults.adapter = async () => { throw new AxiosError('private') }
   await assert.rejects(request(sessionPath), /Service indisponible/)
+})
+
+test('optional bootstrap distinguishes anonymous visitors from a signed-in profile', async () => {
+  assert.equal(bootstrapPath, '/api/v1/session/bootstrap')
+  client.defaults.adapter = async () => ({ status: 204 })
+  assert.equal(await request(bootstrapPath), null)
+  const data = { id: 7, role: 'ETUDIANT' }
+  client.defaults.adapter = async () => ({ status: 200, data })
+  assert.deepEqual(await request(bootstrapPath), data)
 })

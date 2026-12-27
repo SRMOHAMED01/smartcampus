@@ -41,4 +41,17 @@ class SecurityTest {
         mvc.perform(get("/api/v1/grades").with(user("admin").roles("ADMINISTRATEUR")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void bootstrapIsOptionalButPrivateRoutesRemainScoped() throws Exception {
+        mvc.perform(get("/api/v1/session/bootstrap")).andExpect(status().isNoContent());
+        for (String path : java.util.List.of("/materials", "/bookings/mine", "/absences")) {
+            mvc.perform(get("/api/v1" + path).with(user("admin").roles("ADMINISTRATEUR")))
+                    .andExpect(status().isForbidden());
+        }
+        for (String path : java.util.List.of("/users", "/catalog/meetings", "/room-bookings")) {
+            mvc.perform(get("/api/v1/admin" + path).with(user("student").roles("ETUDIANT")))
+                    .andExpect(status().isForbidden());
+        }
+    }
 }

@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 export const sessionPath = '/api/v1/session'
+export const bootstrapPath = sessionPath + '/bootstrap'
 export const sessionExpired = 'campus:expired'
 export const client = axios.create({ timeout: 12000, responseType: 'json', allowAbsoluteUrls: false })
 let csrf
@@ -20,6 +21,10 @@ export async function request(path, { method = 'GET', body, signal, returnData =
     const { status, data } = await client.request({ url: path, method, headers, signal, data: body })
     signal?.throwIfAborted()
     if (path === '/login' || path === '/logout') csrf = undefined
+    if (status === 204 && path === bootstrapPath) {
+      csrf = undefined
+      return null
+    }
     if (status === 204) return
     if (data == null || typeof data !== 'object') throw new Error('Réponse du serveur invalide.')
     return method === 'GET' || returnData ? data : data.message
@@ -33,6 +38,6 @@ export async function request(path, { method = 'GET', body, signal, returnData =
       if (path === sessionPath) return null
     }
     if (error.code === 'ECONNABORTED') throw new Error('Délai dépassé. Vérifiez la connexion.')
-    throw new Error(error.response?.data?.message || 'Service indisponible. Vérifiez votre connexion.')
+    throw Object.assign(new Error(error.response?.data?.message || 'Service indisponible. Vérifiez votre connexion.'), { status })
   }
 }

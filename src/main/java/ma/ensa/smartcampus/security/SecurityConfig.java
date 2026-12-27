@@ -54,6 +54,10 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/session/bootstrap").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/absences").hasRole("ETUDIANT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/absences/justifications").hasRole("ETUDIANT")
+                        .requestMatchers("/api/v1/materials/**").hasAnyRole("ETUDIANT", "PROFESSEUR")
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
                                 "/v3/api-docs.yaml", "/api/v1/admin/**").hasRole("ADMINISTRATEUR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/attendance/**", "/api/v1/grades", "/api/v1/grades/**")

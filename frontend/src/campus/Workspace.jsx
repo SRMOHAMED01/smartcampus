@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import Brand from '../shared/Brand'
 import Feedback from '../shared/Feedback'
-import { request, sessionExpired, sessionPath } from '../shared/api'
+import { request, sessionExpired, bootstrapPath } from '../shared/api'
 import { useResource } from '../shared/useResource'
 import { dateLabel, initials, roles } from '../shared/format'
 import { routes, resolvePage } from '../routes'
@@ -90,7 +90,7 @@ function Portal({ user, page, navigate }) {
   const title = navigation.find(([key]) => key === page)?.[2] || 'Tableau de bord'
   const showRooms = page === 'mine' || page === 'rooms'
   const rooms = useResource(
-    '/api/v1/rooms',
+    user.role === 'ADMINISTRATEUR' ? null : '/api/v1/rooms',
     { interval: 60000, refreshKey: showRooms },
   )
   const mine = rooms.data ? upcomingBookings(rooms.data) : []
@@ -205,7 +205,7 @@ function Portal({ user, page, navigate }) {
 
 export default function Workspace({ url, navigate }) {
   const [expired, setExpired] = useState(false)
-  const session = useResource(expired ? null : sessionPath, { interval: 60000 })
+  const session = useResource(expired ? null : bootstrapPath, { interval: 60000 })
   const signedIn = !!session.data
 
   useEffect(() => {
