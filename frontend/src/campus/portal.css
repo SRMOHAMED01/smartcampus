@@ -101,3 +101,13 @@
   .desk-stats button {padding:9px;font-size:.74rem}
   .desk-heading .text-link {font-size:.8rem}
 }
+
+.account-page {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px}
+.account-page .avatar {width:62px;height:62px;font-size:1.25rem;margin-bottom:18px}
+.portal .filters {background:white;border:1px solid var(--line);border-radius:12px;padding:18px}
+.portal .filters h2 {flex-basis:100%}
+.portal .filters .room-search {flex-basis:210px}
+.portal .room-card h3 {font-size:1.35rem}
+.portal .room-card .hours {display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:6px}
+.portal .room-card .hours button {background:#f3f7fc;color:#0b467d;border:1px solid #dbe6f3;padding:7px 4px}
+.portal .room-card .hours button:hover {background:var(--deep);color:white}

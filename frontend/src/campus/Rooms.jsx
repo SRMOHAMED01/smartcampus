@@ -3,7 +3,6 @@ import {
   Check,
   CalendarCheck,
   MapPin,
-  Presentation,
   Users,
   X,
 } from 'lucide-react'
@@ -81,6 +80,7 @@ function RoomSearch({ data, select, active }) {
     ? chosen
     : dates.find(date => date > now.slice(0, 10) || now.slice(11, 16) < clockTime(data.close))
   const [capacity, setCapacity] = useState(1)
+  const [roomQuery, findRoom] = useState('')
   const [needs, setNeeds] = useState({})
   const types = useResource('/api/v1/equipment')
   const [start, setStart] = useState('')
@@ -92,6 +92,7 @@ function RoomSearch({ data, select, active }) {
     ? rooms.filter(room => room.capacity >= capacity && intervalAvailable(data,day,room.id,start,end)).map(room => ({ room,hours: [start] }))
     : matchingRooms(data, day, { capacity })
   const visible = candidates.filter(({ room }) =>
+    (room.name + ' ' + room.location).toLowerCase().includes(roomQuery.trim().toLowerCase()) &&
     Object.entries(needs).every(([id,n]) => (room.quantities?.[id] || 0) >= n))
 
   return (
@@ -112,6 +113,8 @@ function RoomSearch({ data, select, active }) {
         <h2>
           {visible.length} salle{visible.length === 1 ? '' : 's'}
         </h2>
+        <label className="room-search">Salle ou département<input type="search" placeholder="F12, Amphi, Génie…"
+          value={roomQuery} onChange={event => findRoom(event.target.value)} /></label>
         <label>Début<input type="time" min="08:00" max="18:00" value={start} onChange={e => setStart(e.target.value)} /></label>
         <label>Fin<input type="time" min="08:00" max="18:00" value={end} onChange={e => setEnd(e.target.value)} /></label>
         <label>Nombre de personnes<input type="number" min="1" value={capacity}
@@ -128,6 +131,7 @@ function RoomSearch({ data, select, active }) {
             className="secondary"
             onClick={() => {
               setStart(''); setEnd('')
+              findRoom('')
               setCapacity(1)
               setNeeds({})
             }}
@@ -138,11 +142,9 @@ function RoomSearch({ data, select, active }) {
       )}
       <section className="grid">
         {visible.map(({ room, hours }) => (
-          <article key={room.id}>
+          <article className="room-card" key={room.id}>
             <div className="title">
-              <div className="icon">
-                <Presentation />
-              </div>
+
               <div>
                 <h3>{room.name}</h3>
                 <small>
@@ -153,7 +155,7 @@ function RoomSearch({ data, select, active }) {
             </div>
             <p className="details">
               <Users />
-              {room.capacity} places · {types.data.filter(type => room.quantities?.[type.id]).map(type => type.name + ' × ' + room.quantities[type.id]).join(', ')}
+              {room.capacity} places {Object.keys(room.quantities || {}).length > 0 && ' · '}{types.data.filter(type => room.quantities?.[type.id]).map(type => type.name + ' × ' + room.quantities[type.id]).join(', ')}
             </p>
             <div className="hours">
               {hours.map((hour) => (

@@ -34,4 +34,7 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="ensak-room-catalog" author="smartcampus">
+        <sqlFile path="ensak-rooms.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>
