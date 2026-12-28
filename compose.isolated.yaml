@@ -1,0 +1,8 @@
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${CAMPUS_SUBNET:-10.231.87.0/24}
+services:
+  postgres:
+    ports: !reset []

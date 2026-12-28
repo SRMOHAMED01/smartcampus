@@ -75,6 +75,16 @@ Le service `frontend` publie [React sur le port 3000](http://localhost:3000) via
 
 Compose publie Java sur le port **8080** et PostgreSQL sur **127.0.0.1:5433**. Le serveur Java du conteneur joint PostgreSQL via `postgres:5432`. Le premier démarrage initialise le volume `postgres_data`. Le service `migrate` applique ensuite [docker/rooms.sql](docker/rooms.sql), y compris sur une base SmartCampus existante. Sa sortie avec le code 0 est normale. Pour arrêter les services en conservant les données, utilisez `docker compose down`.
 
+### Démarrage isolé si le port 5433 ou les plages Docker sont indisponibles
+
+Cette variante conserve les ports 3000 et 8080 et garde PostgreSQL sur le réseau interne. Elle utilise un volume distinct de la stack principale. Les données déjà présentes dans le projet Compose `smartcampus` ne sont pas reprises. Vérifiez que `10.231.87.0/24` est libre ou définissez `CAMPUS_SUBNET` avec un autre sous-réseau disponible. Utilisez une version de Compose prenant en charge `!reset`.
+
+```sh
+docker compose -p smartcampus-routing -f compose.yaml -f compose.isolated.yaml up -d --build --wait --wait-timeout 240
+```
+
+Lancer une seule variante à la fois. Pour arrêter celle-ci en conservant les données, utilisez `docker compose -p smartcampus-routing -f compose.yaml -f compose.isolated.yaml stop`.
+
 ## Développer en local
 
 Prévoyez un **JDK 17 ou plus récent**, Maven 3.9, Node.js 22.12 ou plus récent et PostgreSQL. Vérifiez `java -version` et `mvn -version` dans le terminal qui servira à compiler. Si `mvn` est introuvable, ajoutez le répertoire `bin` de Maven au `PATH`. Si Maven indique Java 8 alors que `javac` utilise un JDK récent, corrigez `JAVA_HOME`. Sous PowerShell, ces commandes sélectionnent le JDK du compilateur pour la session en cours.
