@@ -1,0 +1,109 @@
+"Reference","Issue Type","Summary","Description","Epic","Responsable propose","Sprint propose","Story Points","Priority","Status","Dependance"
+"PLAN-01","Story","Récupérer mon accès par e-mail","En tant qu’étudiant, je souhaite récupérer mon accès par e-mail pour retrouver mon compte.
+
+Critères d’acceptation
+La réponse ne révèle pas si le compte existe. Le lien expire après 15 minutes et ne fonctionne qu’une fois.
+
+Responsable proposé — Mohamed Serrar. Sprint 1. ","AUTH","Mohamed Serrar","1","3","High","To Do",""
+"PLAN-02","Story","Trouver un créneau de remplacement","En tant qu’étudiant, je souhaite trouver un créneau de remplacement pour éviter de recommencer ma recherche.
+
+Critères d’acceptation
+Si Info1 est occupée, proposer trois créneaux libres au maximum en conservant capacité et équipements. Signaler clairement l’absence de solution.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 1. ","BOOK","Mohamed Mabrouk","1","3","High","To Do",""
+"PLAN-03","Story","Bloquer une salle en maintenance","En tant qu’administrateur, je souhaite bloquer une salle en maintenance pour éviter des réservations impossibles.
+
+Critères d’acceptation
+Une fermeture datée empêche toute nouvelle demande ou approbation sur la période. Les réservations existantes sont signalées.
+
+Responsable proposé — Ilas Sajil. Sprint 1. ","ROOM","Ilas Sajil","1","3","High","To Do",""
+"PLAN-04","Story","Consulter et fermer mes sessions actives","En tant qu’utilisateur, je souhaite consulter et fermer mes sessions actives pour contrôler mes accès.
+
+Critères d’acceptation
+Deux connexions sont visibles. Fermer la seconde invalide son prochain accès privé sans fermer la première.
+
+Responsable proposé — Mohamed Serrar. Sprint 1. ","AUTH","Mohamed Serrar","1","2","Medium","To Do",""
+"PLAN-05","Story","Enregistrer mes salles favorites","En tant qu’étudiant, je souhaite enregistrer mes salles favorites pour retrouver rapidement mes salles.
+
+Critères d’acceptation
+Une étoile ajoute ou retire Info1. Le choix persiste après reconnexion et reste privé.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 1. ","ROOM","Mohamed Mabrouk","1","2","Medium","To Do",""
+"PLAN-06","Story","Consulter les demandes affectées par une fermeture","En tant qu’administrateur, je souhaite consulter les demandes affectées par une fermeture pour prévenir les groupes concernés.
+
+Critères d’acceptation
+La liste ne contient que les créneaux qui chevauchent la fermeture. Chaque demandeur reçoit une seule notification par fermeture.
+
+Responsable proposé — Ilas Sajil. Sprint 1. Dépend de PLAN-03","BOOK","Ilas Sajil","1","2","High","To Do","PLAN-03"
+"PLAN-07","Story","Exporter mon emploi du temps au format ICS","En tant qu’étudiant, je souhaite exporter mon emploi du temps au format ICS pour le consulter dans mon calendrier.
+
+Critères d’acceptation
+Le fichier de la semaine s’importe avec les horaires de Casablanca et exclut les autres groupes.
+
+Responsable proposé — Mohamed Serrar. Sprint 2. ","SCOLARITE","Mohamed Serrar","2","3","Medium","To Do",""
+"PLAN-08","Story","Classer mes documents par type","En tant que professeur, je souhaite classer mes documents par type pour faciliter la recherche des étudiants.
+
+Critères d’acceptation
+Cours, TD, TP et corrigé sont filtrables. Les anciens fichiers restent accessibles sous Autres. Seul le professeur responsable modifie le classement.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 2. ","SUPPORTS","Mohamed Mabrouk","2","3","Medium","To Do",""
+"PLAN-09","Story","Déposer une réclamation sur une note publiée","En tant qu’étudiant, je souhaite déposer une réclamation sur une note publiée pour demander une vérification.
+
+Critères d’acceptation
+Une seule réclamation ouverte est autorisée par note. Une note non publiée ou appartenant à autrui est refusée.
+
+Responsable proposé — Ilas Sajil. Sprint 2. ","SCOLARITE","Ilas Sajil","2","3","High","To Do",""
+"PLAN-10","Story","Recevoir une alerte lors du dépôt d’un support","En tant qu’étudiant, je souhaite recevoir une alerte lors du dépôt d’un support pour accéder au document depuis la notification.
+
+Critères d’acceptation
+Seuls les inscrits reçoivent une alerte. Le lien ouvre la matière concernée et les droits sont revérifiés.
+
+Responsable proposé — Mohamed Serrar. Sprint 2. ","SUPPORTS","Mohamed Serrar","2","2","Medium","To Do",""
+"PLAN-11","Story","Suivre mes réclamations","En tant qu’étudiant, je souhaite suivre mes réclamations pour connaître la réponse du professeur.
+
+Critères d’acceptation
+La liste personnelle affiche matière, date, statut et réponse. Une liste vide affiche une explication.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 2. Dépend de PLAN-09","SCOLARITE","Mohamed Mabrouk","2","2","Medium","To Do","PLAN-09"
+"PLAN-12","Story","Répondre aux réclamations de mes cours","En tant que professeur, je souhaite répondre aux réclamations de mes cours pour expliquer ma décision.
+
+Critères d’acceptation
+Un autre enseignant ne peut pas répondre. La réponse clôt la demande, avertit l’étudiant et ne modifie pas directement la note.
+
+Responsable proposé — Ilas Sajil. Sprint 2. Dépend de PLAN-09","SCOLARITE","Ilas Sajil","2","2","High","To Do","PLAN-09"
+"PLAN-13","Story","Automatiser les tests de navigation dans Jenkins","En tant que membre de l’équipe technique, je souhaite automatiser les tests de navigation dans Jenkins pour détecter les régressions avant livraison.
+
+Critères d’acceptation
+Le pipeline teste les routes et les trois rôles sur une base isolée. Une route cassée fait échouer le contrôle et le rapport est archivé.
+
+Responsable proposé — Mohamed Serrar. Sprint 3. ","QUALITE","Mohamed Serrar","3","3","High","To Do",""
+"PLAN-14","Story","Visualiser le taux de réservation par bloc","En tant qu’administrateur, je souhaite visualiser le taux de réservation par bloc pour repérer les salles très demandées.
+
+Critères d’acceptation
+Le graphique filtre par semaine et bloc. Il affiche les heures approuvées divisées par les heures réservables. Une période sans disponibilité affiche Non applicable.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 3. Dépend de PLAN-15","PILOTAGE","Mohamed Mabrouk","3","3","Medium","To Do","PLAN-15"
+"PLAN-15","Story","Obtenir les statistiques de réservation","En tant qu’administrateur, je souhaite obtenir les statistiques de réservation pour comparer les blocs sur une même période.
+
+Critères d’acceptation
+Pour 4 heures approuvées sur 20 réservables, le résultat vaut 20 %. Les annulations, refus et périodes fermées sont exclus. Accès administrateur uniquement.
+
+Responsable proposé — Ilas Sajil. Sprint 3. Dépend de PLAN-03","PILOTAGE","Ilas Sajil","3","3","Medium","To Do","PLAN-03"
+"PLAN-16","Story","Tester la restauration PostgreSQL","En tant que membre de l’équipe technique, je souhaite tester la restauration PostgreSQL pour vérifier la récupération des données.
+
+Critères d’acceptation
+Restaurer une sauvegarde de démonstration dans une base isolée. Comparer les effectifs et réservations, vérifier la disponibilité et documenter la durée.
+
+Responsable proposé — Mohamed Serrar. Sprint 3. ","QUALITE","Mohamed Serrar","3","2","Medium","To Do",""
+"PLAN-17","Story","Naviguer au clavier dans les formulaires","En tant qu’utilisateur, je souhaite naviguer au clavier dans les formulaires pour utiliser le portail sans souris.
+
+Critères d’acceptation
+Connexion et réservation sont réalisables au clavier. Le focus est visible et revient au bouton après fermeture du dialogue.
+
+Responsable proposé — Mohamed Mabrouk. Sprint 3. ","QUALITE","Mohamed Mabrouk","3","2","Medium","To Do",""
+"PLAN-18","Story","Exporter les statistiques en CSV","En tant qu’administrateur, je souhaite exporter les statistiques en CSV pour préparer le bilan hebdomadaire.
+
+Critères d’acceptation
+Le CSV contient période, bloc, salle et heures. Les totaux correspondent aux filtres du tableau et aucune identité étudiante ne figure dans le fichier.
+
+Responsable proposé — Ilas Sajil. Sprint 3. Dépend de PLAN-15","PILOTAGE","Ilas Sajil","3","2","Medium","To Do","PLAN-15"
