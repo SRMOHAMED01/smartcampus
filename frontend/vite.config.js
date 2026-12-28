@@ -16,8 +16,8 @@ export default defineConfig({
   plugins: [{ name: 'campus-pages', configureServer: registerPages, configurePreviewServer: registerPages }],
   server: {
     proxy: {
-      '/login': 'http://127.0.0.1:8080',
-      '^/(api/|logout|swagger-ui|v3/api-docs|dashboard/)': 'http://127.0.0.1:8080',
+      '^/login$': 'http://127.0.0.1:8080',
+      '^/(api/|logout$|swagger-ui|v3/api-docs|dashboard/|ready$|health$)': 'http://127.0.0.1:8080',
     },
   },
 })

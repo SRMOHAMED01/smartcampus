@@ -10,11 +10,12 @@ public class WebController {
         return "forward:/index.html";
     }
 
-    @GetMapping({"/login", "/connexion", "/campus", "/campus/",
+    @GetMapping({"/login", "/login/", "/connexion", "/connexion/", "/campus", "/campus/",
             "/emploi-du-temps", "/emploi-du-temps/", "/examens", "/examens/",
             "/absences", "/absences/", "/notes", "/notes/",
             "/salles", "/salles/", "/reservations", "/reservations/",
-            "/supports", "/profil", "/reservations-salles", "/etudiants", "/annonces", "/reunions"})
+            "/supports", "/supports/", "/profil", "/profil/", "/reservations-salles", "/reservations-salles/",
+            "/etudiants", "/etudiants/", "/annonces", "/annonces/", "/reunions", "/reunions/"})
     public String index() {
         return "forward:/index.html";
     }
