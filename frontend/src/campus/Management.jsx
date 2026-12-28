@@ -124,7 +124,14 @@ function Records({ section }) {
 }
 
 export default function Management({ initial = 'users' }) {
-  const [section,select] = useState(initial)
+  const hash = location.hash.slice(1)
+  const section = initial === 'students' && Object.hasOwn(resources, hash) ? hash : initial
+  function select(value) {
+    const path = value === 'announcements' ? '/annonces' : value === 'meetings' ? '/reunions' :
+      '/etudiants' + (value === 'students' ? '' : '#' + value)
+    history.pushState(null, '', path)
+    window.dispatchEvent(new Event('popstate'))
+  }
   return <section><div className="weekbar"><h2>Administration</h2>
     <select aria-label="Rubrique" value={section} onChange={e => select(e.target.value)}>
       {Object.entries(resources).map(([key,[label]]) => <option key={key} value={key}>{label}</option>)}</select></div>

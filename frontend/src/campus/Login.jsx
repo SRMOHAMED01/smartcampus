@@ -22,7 +22,7 @@ export default function Login({ refresh, expired }) {
     try {
       const body = new URLSearchParams(new FormData(event.currentTarget))
       await request('/login', { method: 'POST', body })
-      if (['/login', '/connexion'].includes(location.pathname)) location.replace('/campus')
+      if (['/login', '/connexion'].includes(location.pathname.replace(/\/$/, ''))) location.replace('/campus')
       else refresh()
     } catch (error) {
       setError(error.message)

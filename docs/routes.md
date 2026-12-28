@@ -4,6 +4,14 @@ Diagnostic au commit 7463f74. Les GET signalés, avec les comptes autorisés, r�
 
 Le conteneur arrêté smartcampus-api utilisait un ancien JAR à base de gestionnaires Java, sans les contrôleurs Spring actuels. Il ne servait pas le port 8080 lors du diagnostic. Pour actualiser des conteneurs existants, reconstruire et recréer les services avec `docker compose up -d --build --wait`. Redémarrer un ancien conteneur seul conserve son ancienne image.
 
+## Vérifier la navigation
+
+Avec les services démarrés, lancer `node tests/routing.mjs`. Le script vérifie les accès directs aux 15 chemins du portail avec et sans barre finale, les URL inconnues, les polices manquantes et les sondes. La variable `TEST_URL` sélectionne Spring (8080 par défaut), Vite (5173) ou Nginx (3000).
+
+Les liens administratifs comme `/etudiants#courses` et `/etudiants#rooms` conservent la rubrique au rechargement. Un lien interdit au rôle connecté revient sur `/campus` sans conserver la page interdite dans l’historique courant. Les données de chaque rubrique restent soumises aux contrôles de Spring. Le test `python tests/browser-console.py` vérifie également la navigation arrière.
+
+## Contrats HTTP
+
 Préfixe `/api/v1/`. E = ETUDIANT, P = PROFESSEUR, A = ADMINISTRATEUR. La colonne React indique les consommateurs par module. Les lignes API seule ne nécessitent aucun appel du portail. Le nom de classe se termine par Controller. Toutes les mutations exigent le jeton CSRF.
 
 | Méthode | Chemin Spring | Rôles | React | Contrôleur |

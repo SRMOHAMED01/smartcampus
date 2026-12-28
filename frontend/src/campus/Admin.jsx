@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Feedback from '../shared/Feedback'
 import { MutationForm } from '../shared/Dialogs'
 import { useResource } from '../shared/useResource'
@@ -17,6 +17,12 @@ export default function Admin() {
   const [message, notify] = useState('')
   const bookings = useResource(path + (status ? '?status=' + status : ''))
   const equipment = useResource('/api/v1/equipment')
+  const target = location.hash.slice(1)
+  useEffect(() => {
+    if (bookings.data && /^demande-\d+$/.test(target)) {
+      document.getElementById(target)?.scrollIntoView({ block: 'center' })
+    }
+  }, [bookings.data, target])
   const names = new Map(equipment.data?.map(item => [String(item.id), item.name]))
 
   return <section>

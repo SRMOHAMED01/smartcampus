@@ -35,7 +35,7 @@ with sync_playwright() as playwright:
             assert len(fonts) >= 3 and set(fonts) == {'loaded'}, fonts
             assert page.request.get(origin + '/assets/nonexistent.woff2').status == 404
             print('Fonts decoded:', len(fonts), flush=True)
-        page.goto(origin + '/connexion')
+        page.goto(origin + '/connexion/')
         settle(page)
         page.locator('.role-picker button').nth(index).click()
         page.fill('#email', account + '@usms.ac.ma')
@@ -44,16 +44,32 @@ with sync_playwright() as playwright:
         page.wait_for_url('**/campus')
         page.locator('.notification-bell button').first.click()
         settle(page)
+        blocked = '/notes' if account == 'admin' else '/etudiants'
+        page.goto(origin + blocked)
+        settle(page)
+        assert page.url == origin + '/campus', page.url
         for path in paths.split():
-            page.goto(origin + '/' + path)
+            page.goto(origin + '/' + path + '/')
             settle(page)
             page.locator('.notification-bell').wait_for()
+            assert page.url == origin + '/' + path, page.url
             if path == 'etudiants':
                 menu = page.get_by_label('Rubrique', exact=True)
                 options = menu.locator('option').evaluate_all('options => options.map(o => o.value)')
                 for option in options:
                     menu.select_option(option)
                     settle(page)
+                menu.select_option('courses')
+                settle(page)
+                assert page.url.endswith('/etudiants#courses')
+                page.reload()
+                settle(page)
+                assert menu.input_value() == 'courses'
+                menu.select_option('rooms')
+                settle(page)
+                page.go_back()
+                settle(page)
+                assert menu.input_value() == 'courses'
                 print('Admin sections:', len(options), flush=True)
         print(account, len(paths.split()) + 1, 'pages', errors, flush=True)
         page.close()

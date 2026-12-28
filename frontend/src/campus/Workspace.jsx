@@ -166,7 +166,7 @@ function Portal({ user, page, navigate }) {
           />
         )}
         {page === 'attendance' && user.role !== 'ETUDIANT' && <Justifications review />}
-        {page === 'materials' && <Materials teacher={user.role === 'PROFESSEUR'} />}
+        {page === 'materials' && <Materials key={location.hash} teacher={user.role === 'PROFESSEUR'} />}
         {page === 'profile' && <Profile user={user} />}
         {page === 'attendance' && user.role === 'ETUDIANT' && <StudentAbsences />}
         {(page === 'week' || (page === 'attendance' && user.role === 'PROFESSEUR')) && (
@@ -180,7 +180,7 @@ function Portal({ user, page, navigate }) {
         {page === 'grades' && (user.role === 'ETUDIANT' ? <StudentGrades /> : <Grades teacher />)}
         {page === 'exams' && <Exams />}
         {['students', 'announcements', 'meetings'].includes(page) && (
-          <Management key={page} initial={page === 'students' && location.hash === '#courses' ? 'courses' : page} />
+          <Management initial={page} />
         )}
         {page === 'roomBookings' && (
           <Admin />
@@ -207,6 +207,14 @@ export default function Workspace({ url, navigate }) {
   const [expired, setExpired] = useState(false)
   const session = useResource(expired ? null : sessionPath, { interval: 60000 })
   const signedIn = !!session.data
+  const page = signedIn ? resolvePage(url, session.data.role) : null
+
+  useEffect(() => {
+    if (!page || url.pathname === routes[page]) return
+    const samePage = url.pathname === routes[page] + '/'
+    history.replaceState(null, '', routes[page] + (samePage ? url.search + url.hash : ''))
+    window.dispatchEvent(new Event('popstate'))
+  }, [page, url.pathname, url.search, url.hash])
 
   useEffect(() => {
     function expire() {
@@ -236,5 +244,5 @@ export default function Workspace({ url, navigate }) {
       </main>
     )
   const user = session.data
-  return <Portal key={user.id} user={user} page={resolvePage(url, user.role)} navigate={navigate} />
+  return <Portal key={user.id} user={user} page={page} navigate={navigate} />
 }
