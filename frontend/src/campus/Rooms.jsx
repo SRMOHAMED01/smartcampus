@@ -19,6 +19,7 @@ import { dateLabel, time } from '../shared/format'
 
 function Confirm({ selection, close, submit }) {
   const dialog = useRef(null)
+  const [purpose, describe] = useState('')
   const [busy, setBusy] = useState(false)
   const { room, day, hour, bookingId } = selection
   useEffect(() => {
@@ -41,12 +42,23 @@ function Confirm({ selection, close, submit }) {
         <br />
         {selection.start || time(hour)} – {selection.end || time(hour + 1)}
       </p>
+      {!bookingId && <div className="request-details">
+        <p><Users /> {selection.groupSize} personne{selection.groupSize > 1 ? 's' : ''}</p>
+        <strong>Équipements demandés</strong>
+        <p>{selection.equipmentLabels.join(' · ') || 'Aucun équipement demandé'}</p>
+        <label>But de la réservation
+          <textarea required maxLength={300} rows={3} value={purpose}
+            placeholder="Ex. Préparation de la soutenance du projet de génie logiciel"
+            onChange={event => describe(event.target.value)} />
+        </label>
+        <small>{purpose.length}/300 · Visible par l’administration</small>
+      </div>}
       <button
         className="primary"
-        disabled={busy}
+        disabled={busy || (!bookingId && !purpose.trim())}
         onClick={() => {
           setBusy(true)
-          submit(selection)
+          submit({ ...selection, purpose: purpose.trim() })
         }}
       >
         {bookingId ? 'Confirmer l’annulation' : 'Envoyer la demande'}
@@ -112,6 +124,7 @@ function Reservations({ history, select, data, navigate }) {
             </time>
             <div className="booking-place">
               <h3>{slot.name} <small>#{slot.bookingId}</small></h3>
+              {slot.purpose && <p className="booking-purpose">{slot.purpose}</p>}
               {room && room.location !== room.name && <span><MapPin />{room.location}</span>}
             </div>
             <div className="booking-when">
@@ -289,6 +302,7 @@ function RoomSearch({ data, select, active }) {
             reserve={hour => select({
               room, day, hour, start: start || clockTime(hour), end: end || clockTime(hour + 1),
               groupSize: capacity,
+              equipmentLabels: types.data.filter(t => needs[t.id] > 0).map(t => t.name + ' × ' + needs[t.id]),
               equipment: Object.fromEntries(Object.entries(needs).filter(([, n]) => n > 0)),
             })} />
         ))}
@@ -308,11 +322,11 @@ export default function Rooms({ data, refresh, page, mine, navigate }) {
 
   const history = useResource(page === 'mine' ? '/api/v1/bookings/mine' : null, { interval: 60000 })
 
-  async function submit({ room, day, start, end, groupSize, equipment, bookingId }) {
+  async function submit({ room, day, start, end, groupSize, equipment, purpose, bookingId }) {
     try {
       const message = bookingId
         ? await request('/api/v1/bookings/' + bookingId, { method: 'DELETE' })
-        : await request('/api/v1/bookings', { method: 'POST', body: { room: room.id, day, start, end, groupSize, equipment } })
+        : await request('/api/v1/bookings', { method: 'POST', body: { room: room.id, day, start, end, groupSize, equipment, purpose } })
       setNotice({ message, failed: false })
     } catch (error) {
       setNotice({ message: error.message, failed: true })

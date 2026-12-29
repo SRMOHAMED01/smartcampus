@@ -62,3 +62,9 @@
   .booking-cancel { grid-column:2; grid-row:3; z-index:1 }
   .booking-reason { grid-column:1/-1 }
 }
+
+.request-details {margin:16px 0;padding:16px;background:#f2f7fc;border-radius:12px;font-size:.89rem;text-align:left}
+.request-details p {display:flex;align-items:center;gap:8px;margin:4px 0 12px;overflow-wrap:anywhere}
+.request-details textarea {display:block;font:inherit;font-weight:400;resize:vertical;border:1px solid #b4c9dd;border-radius:9px;padding:10px;width:100%;margin:6px 0}
+.request-details small {color:var(--muted)}
+.booking-purpose {overflow-wrap:anywhere;font-size:.87rem}
