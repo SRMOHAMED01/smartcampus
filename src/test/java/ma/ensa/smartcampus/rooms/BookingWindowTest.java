@@ -13,9 +13,11 @@ class BookingWindowTest {
         assertTrue(window.allows(window.today(), 11));
     }
 
-    @Test void includesTodayAndSixMoreDays() {
-        assertTrue(window.allows(window.today().plusDays(6), 17));
-        assertFalse(window.allows(window.today().plusDays(7), 8));
+    @Test void supportsAdvanceBookingsAcrossMonthsWithin180Days() {
+        assertTrue(window.allows(java.time.LocalDate.of(2027, 2, 15), 9));
+        assertTrue(window.allows(java.time.LocalDate.of(2027, 3, 8), 14));
+        assertTrue(window.allows(window.today().plusDays(179), 17));
+        assertFalse(window.allows(window.today().plusDays(180), 8));
     }
 
     @Test void rejectsSaturdayAndSunday() {

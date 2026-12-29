@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record BookingWindow(LocalDateTime now) {
-    public static final int OPEN = 8, CLOSE = 18, DAYS = 7;
+    public static final int OPEN = 8, CLOSE = 18, DAYS = 180;
 
     public LocalDate today() {
         return now.toLocalDate();
