@@ -38,6 +38,7 @@ const prefix = '/api/v1/admin/'
 const pageSize = 12
 
 function Field({ field, value, section }) {
+  if (field === 'content') return <label>Contenu<textarea name={field} rows={5} required defaultValue={value} /></label>
   const options = choices[field] || (field === 'type' && (section === 'exams' ? ['PARTIEL','CONTROLE','EXAMEN_FINAL'] : ['COURS','TD','TP']))
   const type = field.endsWith('Id') || field === 'capacity' ? 'number' : ({ password: 'password', date: 'date', start: 'time', end: 'time', email: 'email', active: 'checkbox', bookable: 'checkbox' })[field] || 'text'
   return <label>{labels[field]}{options ? <select name={field} defaultValue={value ?? options[0]}>
@@ -47,13 +48,14 @@ function Field({ field, value, section }) {
       required={!['groupe','group','teacherId','participants','description','filiere','active','bookable'].includes(field)} />}</label>
 }
 
-function Inventory({ id, close, success }) {
+export function Inventory({ id, name, close, success }) {
   const types = useResource('/api/v1/equipment')
   const inventory = useResource(prefix + 'rooms/' + id + '/equipment')
   if (!types.data || !inventory.data) return <><Feedback {...(!types.data ? types : inventory)} /><button onClick={close}>Fermer</button></>
-  return <MutationForm title="Équipement de la salle" close={close} onSuccess={success}
+  return <MutationForm title={name ? 'Inventaire · ' + name : 'Équipement de la salle'} close={close} onSuccess={success}
     save={values => request(prefix + 'rooms/' + id + '/equipment', { method: 'PUT',
       body: Object.fromEntries([...values].filter(([,n]) => Number(n) > 0).map(([key,n]) => [key,Number(n)])) })}>
+    <p>Ces quantités concernent la salle et toutes ses réservations.</p>
     {types.data.map(t => <label key={t.id}>{t.name}<input type="number" min="0" name={String(t.id)} defaultValue={inventory.data[t.id] || 0} /></label>)}
   </MutationForm>
 }
@@ -98,17 +100,29 @@ function Records({ section }) {
   }
   const done = value => { notify(value || 'Enregistré.'); resource.reload() }
   return <section>
-    <div className="weekbar"><input type="search" aria-label="Rechercher" placeholder="Rechercher" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} />
+    <div className="admin-tools"><input type="search" aria-label="Rechercher" placeholder="Rechercher" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} />
       <select value={filter} aria-label={labels[filterKey]} onChange={e => { setFilter(e.target.value); setPage(0) }}>
         <option value="">Tous · {labels[filterKey]}</option>
         {[...new Set(source.map(r => String(r[filterKey] ?? '')).filter(Boolean))].map(v => <option key={v}>{v}</option>)}
       </select>
-      {!['settings','audit'].includes(section) && <button onClick={() => open({ action: 'Ajouter',row: {} })}>Ajouter</button>}
+      {!['settings','audit'].includes(section) && <button className="primary" onClick={() => open({ action: 'Ajouter',row: {} })}>{section === 'announcements' ? 'Nouvelle annonce' : 'Ajouter'}</button>}
     </div>
     {["users","students","timetable","exams","rooms"].includes(section) && <CsvImport kind={section} refresh={resource.reload} />}
     {message && <p role="status">{message}</p>}
     {!visible.length && <p>Aucun résultat.</p>}
-    {visible.map(row => <article className="lesson record" key={row.id ?? row.key}><div>
+    {section === 'announcements' ? visible.map(row =>
+      <article key={row.id} className="admin-request">
+        <div className="request-top">
+          <h3>{row.title}</h3>
+          <span className="gear-tag">{{TOUS:'Tout le campus',ETUDIANT:'Étudiants',PROFESSEUR:'Professeurs',ADMINISTRATEUR:'Administration'}[row.target] || row.target}</span>
+        </div>
+        <p className="notice-body">{row.content}</p>
+        <div className="request-actions">
+          <small>Annonce n° {row.id}</small>
+          <button className="text-link" onClick={() => open({action:'Modifier',row})}>Modifier</button>
+          <button className="remove-notice" onClick={() => open({action:'Supprimer',row})}>Supprimer</button>
+        </div>
+      </article>) : visible.map(row => <article className="lesson record" key={row.id ?? row.key}><div>
       {row.id && <strong>N° {row.id}</strong>}
       {fields.map(f => <div key={f}><strong>{labels[f]}</strong> · {String(row[f] ?? '—')}</div>)}</div>
       {section !== 'audit' && <div>{['Modifier',...(users ? [row.active ? 'Désactiver' : 'Réactiver','Réinitialiser'] : section === 'settings' ? [] : ['Supprimer']),...(section === 'rooms' ? ['Inventaire'] : [])].map(action =>
@@ -117,6 +131,7 @@ function Records({ section }) {
     {pages > 1 && <div><button disabled={!current} onClick={() => setPage(current-1)}>Précédent</button> {current+1} / {pages} <button disabled={current+1 >= pages} onClick={() => setPage(current+1)}>Suivant</button></div>}
     {modal && (modal.action === 'Inventaire' ? <Inventory id={modal.row.id} close={() => open(null)} success={done} /> :
       <MutationForm title={modal.action + ' · ' + resources[section][0]} save={save} close={() => open(null)} onSuccess={done}>
+        {modal.action === 'Supprimer' && <p>Confirmer la suppression de « {modal.row.title || modal.row.name || modal.row.id} » ?</p>}
         {['Ajouter','Modifier','Réinitialiser'].includes(modal.action) && formFields.filter(f => section !== 'settings' || f !== 'key').map(field =>
           <Field key={field} field={field} section={section} value={modal.row[field]} />)}
       </MutationForm>)}
@@ -132,7 +147,7 @@ export default function Management({ initial = 'users' }) {
     history.pushState(null, '', path)
     window.dispatchEvent(new Event('popstate'))
   }
-  return <section><div className="weekbar"><h2>Administration</h2>
+  return <section className="admin-list"><div className="admin-heading"><h2>{section === 'announcements' ? 'Publications' : resources[section][0]}</h2>
     <select aria-label="Rubrique" value={section} onChange={e => select(e.target.value)}>
       {Object.entries(resources).map(([key,[label]]) => <option key={key} value={key}>{label}</option>)}</select></div>
     <Records key={section} section={section} /></section>

@@ -43,7 +43,7 @@ function Agenda({ user, navigate }) {
 function ReviewQueue({ bookings, proofs, navigate }) {
   const [filter, setFilter] = React.useState('')
   const items = [
-    ...(bookings.data || []).map(row => [row.room, row.requester + ' · ' + dateLabel(row.day), 'roomBookings']),
+    ...(bookings.data || []).map(row => [row.room, [row.requester, dateLabel(row.day), row.purpose].filter(Boolean).join(' · '), 'roomBookings']),
     ...(proofs.data || []).filter(row => row.status === 'PENDING')
       .map(row => ['Justificatif · séance ' + row.session, row.fileName, 'attendance']),
   ]
@@ -57,7 +57,7 @@ function ReviewQueue({ bookings, proofs, navigate }) {
       </select>
     </div>
     {(!bookings.data || !proofs.data) && <Feedback {...(!bookings.data ? bookings : proofs)} />}
-    {bookings.data && proofs.data && !filtered.length && <p>Aucune demande en attente.</p>}
+    {bookings.data && proofs.data && !filtered.length && <p className="review-clear"><ClipboardCheck /> Aucune demande en attente.</p>}
     {filtered.slice(0,6).map(([label, detail, page], index) =>
       <button key={index} className="course-link" onClick={() => navigate(page)}>
         <b>{page === 'roomBookings' ? <DoorOpen /> : <ClipboardCheck />}</b>
@@ -100,7 +100,14 @@ export default function Dashboard({ user, bookingCount, navigate }) {
     [BookOpen, 'Publier un support', 'materials'],
     [DoorOpen, 'Réserver une salle', 'rooms'],
   ] : []
-  return <div className="desk">
+  return <div className={admin ? 'desk admin-desk' : 'desk'}>
+    {admin && <section className="admin-overview">
+      <div><span>Administration · ENSA Khouribga</span><h2>Gestion du campus</h2></div>
+      <div>
+        <a href="/etudiants#rooms"><DoorOpen /> Salles</a>
+        <a href="/etudiants#equipment"><ClipboardCheck /> Équipements</a>
+      </div>
+    </section>}
     <div className="desk-stats">
       {stats.map(([Icon,label,count,page]) => <button key={page} onClick={() => navigate(page)}>
         <Icon /><span>{label}<strong>{count ?? '—'}</strong></span><ArrowUpRight />
@@ -117,7 +124,7 @@ export default function Dashboard({ user, bookingCount, navigate }) {
           : <Agenda user={user} navigate={navigate} />}
         <article className="desk-card">
           <div className="desk-heading"><h2>{admin ? 'Catalogue des cours' : 'Mes cours'}</h2>
-            <button className="text-link" onClick={() => navigate(admin ? 'students' : 'materials')}>
+            <button className="text-link" onClick={() => admin ? location.assign('/etudiants#courses') : navigate('materials')}>
               {admin ? 'Administration' : 'Bibliothèque'} <ArrowUpRight />
             </button>
           </div>

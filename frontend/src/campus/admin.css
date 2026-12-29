@@ -1,0 +1,51 @@
+.admin-overview {
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;
+  padding:clamp(18px,3vw,30px);border-radius:16px;color:white;
+  background:linear-gradient(105deg,#092e55 10%,#134a79dc 60%,#092e5599),url('/jardin.jpg') center 40%/cover;
+}
+.admin-overview span {font-size:.82rem;letter-spacing:.04em;color:#d4edff}
+.admin-overview h2 {color:white;font-size:clamp(1.35rem,3vw,1.8rem);margin-top:4px}
+.admin-overview div:last-child,.admin-heading,.admin-tools,.request-top,.request-actions,.request-info {
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+}
+.admin-overview a,.admin-heading a,.request-top h3,.request-info span,.request-actions button,.admin-desk .review-clear {
+  display:flex;align-items:center;gap:8px;
+}
+.admin-overview a,.admin-heading a {
+  background:white;color:#104775;text-decoration:none;font-weight:650;
+  padding:11px 14px;border-radius:10px;font-size:.87rem;
+}
+.admin-overview a:hover,.admin-heading a:hover {background:#e6f2ff}
+.admin-desk .review-clear {color:#12634f;background:#ecf8f3;border-radius:10px;padding:14px;margin-bottom:0}
+.admin-desk .course-link {text-decoration:none}
+.admin-desk .course-link:hover {color:var(--teal);background:#f5faff}
+.admin-heading,.request-top {justify-content:space-between}
+.admin-heading {margin-bottom:14px}
+.admin-heading a {border:1px solid var(--line)}
+.admin-heading h2 {font-size:1.2rem}
+.admin-heading small,.gear-tag {display:inline-block;color:#11518b;background:#eaf3ff;border-radius:7px;padding:5px 10px;font-size:.8rem;font-weight:600}
+.admin-tools {padding:14px;border-radius:14px;background:white;border:1px solid var(--line);margin-bottom:18px}
+.admin-tools input[type=search] {flex:2 1 250px;min-width:0}
+.admin-tools select {flex:1 1 160px;min-width:0;max-width:100%}
+.admin-tools button {justify-content:center;min-height:44px}
+.admin-list .record>div:first-child {text-transform:none;border:0}
+.admin-request {background:white;border:1px solid var(--line);border-radius:16px;margin:14px 0;padding:clamp(15px,2vw,22px);overflow-wrap:anywhere}
+.admin-request:target {outline:2px solid var(--teal)}
+.request-top h3 {font-size:1.12rem;min-width:0}
+.request-top small,.request-actions small {color:var(--muted);font-size:.8rem;font-weight:500}
+.admin-request svg {width:18px;height:18px;flex:none}
+.request-info {gap:10px 24px;color:#385472;margin:12px 0;font-size:.89rem}
+.request-info svg,.request-top svg {color:var(--teal)}
+.request-body {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px;background:#f5f8fc;padding:15px;border-radius:12px;font-size:.88rem}
+.request-body p {margin-top:5px;color:#385472;white-space:pre-wrap}
+.request-body .gear-tag {margin:0 6px 4px 0;background:#dcedff}
+.request-actions {margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.87rem}
+.request-actions>:first-child {margin-right:auto}
+.request-actions .remove-notice {color:#ab2940;padding:10px;font-weight:600}
+.notice-body {white-space:pre-wrap;color:#385472;margin:14px 0;line-height:1.65}
+.admin-list textarea {width:100%;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit}
+@media(max-width:600px) {
+  .admin-tools>* {width:100%}
+  .request-actions>:first-child {width:100%}
+  .admin-overview a {font-size:.8rem;padding:10px}
+}
