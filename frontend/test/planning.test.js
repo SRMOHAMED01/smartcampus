@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   available,
+  bookingWeek,
   calendar,
   matchesRoom,
   matchingRooms,
@@ -18,6 +19,18 @@ test('room search distinguishes blocks from department text and ignores accents'
   assert.deepEqual(find('A'), ['A1'])
   assert.deepEqual(find('cybersecurite'), ['B3'])
   assert.deepEqual(find('info2'), ['Info2'])
+})
+
+test('room calendar moves across months and respects opening days and the last week', () => {
+  const data = { now: '2026-12-29T18:00', days: 180, close: 18 }
+  const first = bookingWeek(data)
+  assert.equal(first.day, '2026-12-30')
+  assert.equal(first.previous, undefined)
+  const feb = bookingWeek(data, '2027-02-26')
+  assert.equal(feb.next, '2027-03-05')
+  assert.equal(bookingWeek(data, feb.next).previous, feb.day)
+  assert.equal(bookingWeek(data, '2027-02-27').day, first.day)
+  assert.equal(bookingWeek(data, first.last).next, undefined)
 })
 
 test('dates use campus time across year boundaries', () => {

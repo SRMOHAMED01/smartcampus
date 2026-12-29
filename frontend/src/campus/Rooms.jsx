@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from 'react'
 import {
   Check,
   CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Users,
   X,
 } from 'lucide-react'
-import { bookingDay, calendar, matchesRoom, matchingRooms, intervalAvailable, clockTime } from '../planning'
+import { bookingDay, bookingWeek, matchesRoom, matchingRooms, intervalAvailable, clockTime } from '../planning'
 import { useResource } from '../shared/useResource'
 import Feedback from '../shared/Feedback'
 import { request } from '../shared/api'
@@ -71,14 +73,11 @@ function Reservations({ history, select, now }) {
 function RoomSearch({ data, select, active }) {
   const {
     now,
-    days,
     schedule: { rooms },
   } = data
-  const dates = calendar(now, days).filter(bookingDay)
   const [chosen, choose] = useState(null)
-  const day = dates.includes(chosen)
-    ? chosen
-    : dates.find(date => date > now.slice(0, 10) || now.slice(11, 16) < clockTime(data.close))
+  const [dateError, setDateError] = useState('')
+  const week = bookingWeek(data, chosen)
   const [capacity, setCapacity] = useState(1)
   const [roomQuery, findRoom] = useState('')
   const [needs, setNeeds] = useState({})
@@ -88,9 +87,20 @@ function RoomSearch({ data, select, active }) {
   // Preserve the selected day and filters when visiting Mes réservations.
   if (!active) return null
   if (!types.data) return <Feedback {...types} />
+  if (!week) return <p>Aucune date disponible.</p>
+  const { dates, day, first, last, previous, next } = week
+  function pick(date) {
+    if (!date || date < first || date > last || !bookingDay(date)) {
+      setDateError('Choisissez un jour ouvré entre le ' + dateLabel(first) + ' et le ' + dateLabel(last) + '.')
+      return
+    }
+    setDateError('')
+    choose(date)
+  }
+  const schedule = { ...data, schedule: { rooms, slots: data.schedule.slots.filter(slot => slot.day === day) } }
   const candidates = start || end
-    ? rooms.filter(room => room.capacity >= capacity && intervalAvailable(data,day,room.id,start,end)).map(room => ({ room,hours: [start] }))
-    : matchingRooms(data, day, { capacity })
+    ? rooms.filter(room => room.capacity >= capacity && intervalAvailable(schedule,day,room.id,start,end)).map(room => ({ room,hours: [start] }))
+    : matchingRooms(schedule, day, { capacity })
   const visible = candidates.filter(({ room }) =>
     matchesRoom(room, roomQuery) &&
     Object.entries(needs).every(([id,n]) => (room.quantities?.[id] || 0) >= n))
@@ -101,9 +111,21 @@ function RoomSearch({ data, select, active }) {
         Du lundi au vendredi, de {time(data.open)} à {time(data.close)}. Choisissez un départ
         pour une heure ou renseignez les deux horaires pour une autre durée.
       </p>
+      <div className="booking-calendar">
+        <div className="booking-week">
+          <button aria-label="Semaine précédente" disabled={!previous} onClick={() => pick(previous)}><ChevronLeft /></button>
+          <strong aria-live="polite">{dateLabel(dates[0], { day: 'numeric', month: 'short' })} – {dateLabel(dates[4], { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
+          <button aria-label="Semaine suivante" disabled={!next} onClick={() => pick(next)}><ChevronRight /></button>
+        </div>
+        <button onClick={() => pick(first)}>Premier jour disponible</button>
+        <label>Choisir une date
+          <input type="date" min={first} max={last} value={day} onChange={e => pick(e.target.value)} />
+        </label>
+      </div>
+      {dateError && <p role="alert">{dateError}</p>}
       <div className="dates booking-days">
         {dates.map(d => (
-          <button key={d} aria-pressed={day === d} onClick={() => choose(d)}>
+          <button key={d} disabled={d < first || d > last} aria-pressed={day === d} onClick={() => pick(d)}>
             {d === now.slice(0, 10) ? 'Auj.' : dateLabel(d, { weekday: 'short' })}
             <strong>{dateLabel(d, { day: 'numeric', month: 'short' })}</strong>
           </button>

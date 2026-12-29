@@ -69,7 +69,7 @@ Ouvrez [l’accueil](http://localhost:8080/), puis [Mon espace](http://localhost
 | Professeur | `prof.ahmed@usms.ac.ma` | Faire l’appel pour une séance du jour et enregistrer les notes d’un étudiant. |
 | Administrateur | `admin@usms.ac.ma` | Consulter les utilisateurs, les cours, les examens et le planning général. |
 
-Les étudiants et professeurs peuvent demander une salle du lundi au vendredi entre 8 h et 18 h, dans les sept jours à venir. Sélectionnez un horaire, une capacité et des équipements. L’administrateur approuve ou refuse la demande dans **Réservations de salles**. Le demandeur consulte la décision dans **Mes réservations** et peut annuler avant le début du créneau.
+Les étudiants et professeurs peuvent demander une salle du lundi au vendredi entre 8 h et 18 h, sur 180 jours à compter d’aujourd’hui. Choisissez une date dans le calendrier ou parcourez les semaines avec les flèches. Sélectionnez un horaire, une capacité et des équipements. L’administrateur approuve ou refuse la demande dans **Réservations de salles**. Le demandeur consulte la décision dans **Mes réservations** et peut annuler avant le début du créneau.
 
 Le service `frontend` publie [React sur le port 3000](http://localhost:3000) via Nginx. Son [Dockerfile](frontend/Dockerfile) produit une image indépendante. Nginx sert les fichiers compilés et relaie les appels API et la connexion vers `api:8080` sur le réseau Compose. Pour reconstruire les deux images après une mise à jour, exécutez `docker compose up -d --build --wait frontend`. Définissez `FRONTEND_PORT` si le port 3000 est occupé. Le JAR conserve son interface intégrée pour les déploiements existants.
 

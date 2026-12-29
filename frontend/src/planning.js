@@ -9,6 +9,22 @@ export function calendar(now, days) {
   })
 }
 
+export function bookingWeek({ now, days, close }, selected) {
+  const today = now.slice(0, 10)
+  const range = calendar(now, days)
+  const first = range.find(d => bookingDay(d) && (d !== today || now.slice(11, 16) < clockTime(close)))
+  const last = range.filter(bookingDay).at(-1)
+  const day = selected >= first && selected <= last && bookingDay(selected) ? selected : first
+  if (!day) return null
+  const dates = calendar(weekStart(day, 0), 5)
+  function adjacent(offset) {
+    const week = calendar(weekStart(day, offset), 5)
+    const target = week[dates.indexOf(day)]
+    return target >= first && target <= last ? target : week.find(d => d >= first && d <= last)
+  }
+  return { day, dates, first, last, previous: adjacent(-1), next: adjacent(1) }
+}
+
 export function bookingDay(day) {
   const weekday = new Date(day + 'T12:00:00Z').getUTCDay()
   return weekday >= 1 && weekday <= 5
