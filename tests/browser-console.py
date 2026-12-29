@@ -35,6 +35,14 @@ with sync_playwright() as playwright:
             assert len(fonts) >= 3 and set(fonts) == {'loaded'}, fonts
             assert page.request.get(origin + '/assets/nonexistent.woff2').status == 404
             print('Fonts decoded:', len(fonts), flush=True)
+            page.locator('.help-launch').click()
+            page.locator('.help-topics button').first.click()
+            assert page.locator('.help-answer a').get_attribute('href') == '/connexion'
+            page.get_by_label('Effacer la conversation').click()
+            page.get_by_label('Votre question').fill('question inconnue')
+            page.get_by_label('Votre question').press('Enter')
+            assert 'FAQ' in page.locator('.help-turn').inner_text()
+            page.keyboard.press('Escape')
         page.goto(origin + '/connexion/')
         settle(page)
         page.locator('.role-picker button').nth(index).click()
@@ -42,6 +50,13 @@ with sync_playwright() as playwright:
         page.fill('#password', 'Passw0rd!2026')
         page.locator('form button.primary').click()
         page.wait_for_url('**/campus')
+        page.locator('.help-launch').click()
+        question = {'etudiant':'justifier une absence', 'prof.ahmed':'faire l’appel', 'admin':'réservation'}
+        page.get_by_label('Votre question').fill(question[account])
+        page.get_by_label('Votre question').press('Enter')
+        expected = '/reservations-salles' if account == 'admin' else '/absences'
+        assert page.locator('.help-answer a').get_attribute('href') == expected
+        page.keyboard.press('Escape')
         page.locator('.notification-bell button').first.click()
         settle(page)
         blocked = '/notes' if account == 'admin' else '/etudiants'
