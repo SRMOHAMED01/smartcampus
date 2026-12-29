@@ -1,6 +1,7 @@
 import React, { useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/base.css'
+import Assistant from './shared/Assistant'
 import Workspace from './campus/Workspace'
 import University from './public/University'
 import { routes, isPublicPage } from './routes'
@@ -25,7 +26,7 @@ function navigate(page) {
 function App() {
   const href = useSyncExternalStore(subscribe, () => location.href)
   const url = new URL(href)
-  if (isPublicPage(url)) return <University />
+  if (isPublicPage(url)) return <><University /><Assistant /></>
   return <Workspace url={url} navigate={navigate} />
 }
 

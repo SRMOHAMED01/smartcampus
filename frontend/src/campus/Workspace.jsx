@@ -33,6 +33,7 @@ import Materials from './Materials'
 import Profile from './Profile'
 import Management from './Management'
 import Admin from './Admin'
+import Assistant from '../shared/Assistant'
 import './campus.css'
 import './portal.css'
 
@@ -236,7 +237,7 @@ export default function Workspace({ url, navigate }) {
     session.reload()
   }
 
-  if (expired || session.data === null) return <Login expired={expired} refresh={refresh} />
+  if (expired || session.data === null) return <><Login expired={expired} refresh={refresh} /><Assistant /></>
   if (!signedIn)
     return (
       <main className="wrap">
@@ -244,5 +245,8 @@ export default function Workspace({ url, navigate }) {
       </main>
     )
   const user = session.data
-  return <Portal key={user.id} user={user} page={page} navigate={navigate} />
+  return <>
+    <Portal key={user.id} user={user} page={page} navigate={navigate} />
+    <Assistant key={user.id + user.role} role={user.role} />
+  </>
 }
