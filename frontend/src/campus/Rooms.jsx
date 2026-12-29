@@ -224,30 +224,33 @@ function RoomSearch({ data, select, active }) {
 
   return (
     <>
-      <p className="availability-note">
-        Du lundi au vendredi, de {time(data.open)} à {time(data.close)}. Choisissez un départ
-        pour une heure ou renseignez les deux horaires pour une autre durée.
-      </p>
-      <div className="booking-calendar">
-        <div className="booking-week">
-          <button aria-label="Semaine précédente" disabled={!previous} onClick={() => pick(previous)}><ChevronLeft /></button>
-          <strong aria-live="polite">{dateLabel(dates[0], { day: 'numeric', month: 'short' })} – {dateLabel(dates[4], { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
-          <button aria-label="Semaine suivante" disabled={!next} onClick={() => pick(next)}><ChevronRight /></button>
+      <section className="room-planner" aria-label="Calendrier des salles">
+        <div className="planner-title">
+          <h2><CalendarCheck /> Choisir un jour</h2>
+          <span><Clock3 /> Lun. – Ven. · {time(data.open)} – {time(data.close)}</span>
         </div>
-        <button onClick={() => pick(first)}>Premier jour disponible</button>
-        <label>Choisir une date
-          <input type="date" min={first} max={last} value={day} onChange={e => pick(e.target.value)} />
-        </label>
-      </div>
-      {dateError && <p role="alert">{dateError}</p>}
-      <div className="dates booking-days">
-        {dates.map(d => (
-          <button key={d} disabled={d < first || d > last} aria-pressed={day === d} onClick={() => pick(d)}>
-            {d === now.slice(0, 10) ? 'Auj.' : dateLabel(d, { weekday: 'short' })}
-            <strong>{dateLabel(d, { day: 'numeric', month: 'short' })}</strong>
-          </button>
-        ))}
-      </div>
+        <div className="booking-calendar">
+          <div className="booking-week">
+            <button aria-label="Semaine précédente" disabled={!previous} onClick={() => pick(previous)}><ChevronLeft /></button>
+            <strong aria-live="polite">{dateLabel(dates[0], { day: 'numeric', month: 'short' })} – {dateLabel(dates[4], { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
+            <button aria-label="Semaine suivante" disabled={!next} onClick={() => pick(next)}><ChevronRight /></button>
+          </div>
+          <button onClick={() => pick(first)}>{first === now.slice(0,10) ? 'Aujourd’hui' : 'Premier jour ouvré'}</button>
+          <label className="planner-date"><CalendarCheck />{dateLabel(day)}
+            <input aria-label="Choisir une date" type="date" onClick={e => e.currentTarget.showPicker?.()} min={first} max={last} value={day} onChange={e => pick(e.target.value)} />
+          </label>
+        </div>
+        {dateError && <p role="alert">{dateError}</p>}
+        <div className="dates booking-days">
+          {dates.map(d => (
+            <button key={d} aria-label={dateLabel(d)} disabled={d < first || d > last} aria-pressed={day === d} onClick={() => pick(d)}>
+              {d === now.slice(0, 10) ? 'Auj.' : dateLabel(d, { weekday: 'short' })}
+              <strong>{Number(d.slice(-2))}<span> {dateLabel(d, { month: 'short' })}</span></strong>
+            </button>
+          ))}
+        </div>
+        <p className="availability-note">Sélectionnez un créneau d’une heure ou précisez le début et la fin pour une autre durée.</p>
+      </section>
       <div className="filters">
         <h2>
           {visible.length} salle{visible.length === 1 ? '' : 's'}

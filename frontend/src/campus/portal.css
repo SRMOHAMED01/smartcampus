@@ -106,23 +106,41 @@
 .portal .filters h2 {flex-basis:100%}
 .portal .filters .room-search {flex-basis:210px}
 
-.booking-calendar, .booking-week, .booking-calendar label {
-  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+.room-planner {
+  background:white; border:1px solid var(--line); border-radius:16px;
+  padding:clamp(12px,2vw,22px); margin-bottom:18px; container-type:inline-size;
 }
-.booking-calendar { margin-top:20px; font-size:.9rem }
-.booking-week { margin-right:auto; font-size:1rem; font-variant-numeric:tabular-nums }
-.booking-calendar button, .booking-calendar input {
-  display:flex; align-items:center; justify-content:center; min-height:42px;
-  border:1px solid var(--line); background:white; border-radius:10px;
-  padding:8px 12px; color:var(--teal); font:inherit; font-weight:600;
+.planner-title,.planner-title h2,.planner-title span,.booking-calendar,.booking-week,.planner-date {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
 }
-.booking-calendar button:hover:not(:disabled) { border-color:var(--teal) }
-.booking-week button { padding:8px }
-.booking-calendar button:disabled, .booking-days button:disabled { opacity:.42; cursor:not-allowed }
-@media(max-width:620px) {
-  .booking-week, .booking-calendar label { width:100%; justify-content:space-between; gap:4px }
-  .booking-week { font-size:.88rem }
-  .booking-calendar > button { order:3; width:100% }
+.planner-title {justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:14px}
+.planner-title h2 {font-size:1.15rem}
+.planner-title svg {color:var(--teal)}
+.planner-title span,.room-planner .availability-note {font-size:.83rem;color:var(--muted)}
+.booking-calendar {margin-top:16px;font-size:.86rem}
+.booking-week {margin-right:auto;font-size:1rem;font-variant-numeric:tabular-nums}
+.booking-calendar button,.booking-calendar .planner-date {
+  display:flex;align-items:center;justify-content:center;min-height:42px;
+  border:1px solid var(--line);background:white;border-radius:10px;
+  padding:8px 12px;color:var(--teal);font:inherit;font-weight:600;
+}
+.booking-calendar button:hover:not(:disabled),.planner-date:hover {border-color:var(--teal)}
+.booking-calendar .planner-date {position:relative;background:var(--mint);overflow:hidden}
+.planner-date:focus-within {outline:2px solid var(--teal);outline-offset:2px}
+.planner-date input[type=date] {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.booking-week button {padding:8px;min-width:42px}
+.booking-calendar button:disabled,.booking-days button:disabled {opacity:.48;cursor:not-allowed}
+.room-planner .booking-days {margin:16px 0 12px}
+.room-planner .booking-days button {background:#f5f8fc;padding:9px 0}
+.room-planner .booking-days button[aria-pressed=true] {background:var(--teal);border-color:var(--teal);box-shadow:0 4px 10px #005aab26}
+.room-planner .booking-days strong {font-size:1.18rem}
+.booking-days strong span {font-size:.83rem;font-weight:500}
+@container (max-width: 680px) {
+  .booking-week {width:100%;justify-content:space-between;gap:4px;font-size:.88rem}
+  .booking-calendar {gap:8px;font-size:.8rem}
+  .booking-calendar>button,.booking-calendar .planner-date {flex:auto;padding:7px}
+  .booking-days strong span {display:none}
+  .room-planner .booking-days {gap:5px}
 }
 
 .attendance-panel {
