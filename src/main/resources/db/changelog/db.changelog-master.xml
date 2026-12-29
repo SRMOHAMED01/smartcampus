@@ -10,4 +10,9 @@
     <include file="phase6-role-constraints.xml" relativeToChangelogFile="true"/>
     <include file="phase7-admin.xml" relativeToChangelogFile="true"/>
     <include file="campus-management.xml" relativeToChangelogFile="true"/>
+    <changeSet id="room-booking-purpose" author="smartcampus">
+        <addColumn tableName="room_bookings">
+            <column name="purpose" type="varchar(300)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

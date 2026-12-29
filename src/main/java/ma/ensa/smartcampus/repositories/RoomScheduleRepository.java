@@ -15,11 +15,11 @@ public class RoomScheduleRepository {
     public List<BookingHistoryResponse> history(int userId) {
         return db.query("""
                 select b.id as "bookingId",b.room_id as room,r.name,b.day,b.start_time as start,b.end_time as "end",
-                       b.status,b.rejection_reason as reason from room_bookings b join study_rooms r on r.id=b.room_id
+                       b.status,b.rejection_reason as reason,b.purpose from room_bookings b join study_rooms r on r.id=b.room_id
                 where b.user_id=? order by b.day desc,b.start_time desc,b.id desc
                 """, (rs,row) -> new BookingHistoryResponse(rs.getInt(1), rs.getInt(2),
                         rs.getString(3), rs.getObject(4,LocalDate.class), rs.getObject(5,LocalTime.class),
-                        rs.getObject(6,LocalTime.class), rs.getString(7), rs.getString(8)), userId);
+                        rs.getObject(6,LocalTime.class), rs.getString(7), rs.getString(8), rs.getString(9)), userId);
     }
 
     public record Lesson(int room, String day, LocalTime start, LocalTime end) {}

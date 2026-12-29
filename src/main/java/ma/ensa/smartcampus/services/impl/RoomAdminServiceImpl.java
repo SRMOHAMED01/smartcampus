@@ -51,7 +51,7 @@ public class RoomAdminServiceImpl implements RoomAdminService {
                     booking.getUserId(),
                     users.findById(booking.getUserId()).map(User::fullName).orElse(null),
                     booking.getDay(), booking.getStartHour(), booking.getEndHour(),
-                    booking.getStartTime(), booking.getEndTime(), booking.getGroupSize(), booking.getStatus(), booking.getRejectionReason(), equipment.booking(booking.getId())));
+                    booking.getStartTime(), booking.getEndTime(), booking.getGroupSize(), booking.getStatus(), booking.getRejectionReason(), booking.getPurpose(), equipment.booking(booking.getId())));
         }
         return result;
     }

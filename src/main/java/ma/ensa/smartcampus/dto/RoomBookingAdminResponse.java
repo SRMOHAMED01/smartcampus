@@ -24,5 +24,6 @@ public class RoomBookingAdminResponse {
     private Integer groupSize;
     private BookingStatus status;
     private String rejectionReason;
+    private String purpose;
     private java.util.Map<Integer,Integer> equipment;
 }

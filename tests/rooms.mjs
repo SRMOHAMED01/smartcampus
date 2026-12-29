@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { headers, login, request } from './http.mjs'
 
 const list = async (cookie) => (await request('/api/v1/rooms', { headers: { cookie } })).json()
-const reserve = (cookie, room, day, hour) =>
+const reserve = (cookie, room, day, hour, extra = {}) =>
   request('/api/v1/bookings', {
     method: 'POST',
     headers: { ...headers, cookie, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ room, day, hour }),
+    body: JSON.stringify({ room, day, hour, ...extra }),
   })
 const cancel = (cookie, id) =>
   request('/api/v1/bookings/' + id, { method: 'DELETE', headers: { ...headers, cookie } })
@@ -54,10 +54,25 @@ const day = tomorrow.toISOString().slice(0, 10)
 const future = new Date(tomorrow)
 future.setUTCDate(future.getUTCDate() + 70)
 const futureDay = future.toISOString().slice(0, 10)
-assert.equal((await reserve(student, 1, futureDay, 10)).status, 201)
+const purpose = 'Révision du projet de génie logiciel'
+const [item] = Object.keys(schedule.rooms.find(room => room.id === 1).quantities)
+assert.ok(item)
+const equipment = { [item]: 1 }
+for (const invalid of ['   ', 'a'.repeat(301)]) {
+  assert.equal((await reserve(student, 1, futureDay, 10, { purpose: invalid })).status, 400)
+}
+assert.equal((await reserve(student, 1, futureDay, 10, { purpose, equipment })).status, 201)
 const advance = (await list(student)).schedule.slots.find(slot =>
   slot.room === 1 && slot.day === futureDay && slot.hour === 10 && slot.status === 'PENDING')
 assert.ok(advance?.bookingId)
+const myBookings = async cookie => (await request('/api/v1/bookings/mine', { headers: { cookie } })).json()
+assert.equal((await myBookings(student)).find(row => row.bookingId === advance.bookingId).purpose, purpose)
+assert.ok(!(await myBookings(professor)).some(row => row.bookingId === advance.bookingId))
+const reviewer = await login('admin@usms.ac.ma')
+const inbox = await (await request('/api/v1/admin/room-bookings?status=PENDING', { headers: { cookie: reviewer } })).json()
+const received = inbox.find(row => row.id === advance.bookingId)
+assert.equal(received.purpose, purpose)
+assert.deepEqual(received.equipment, equipment)
 assert.equal((await cancel(student, advance.bookingId)).status, 200)
 const missing = await reserve(student, 999999, day, 10)
 assert.equal(missing.status, 404)

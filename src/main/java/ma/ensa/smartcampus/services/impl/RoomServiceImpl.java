@@ -85,6 +85,13 @@ public class RoomServiceImpl implements RoomService {
         booking.setEndTime(end);
         booking.setEndHour(end.getHour());
         booking.setGroupSize(request.getGroupSize());
+        if (request.getPurpose() != null) {
+            String purpose = request.getPurpose().strip();
+            if (purpose.isEmpty() || purpose.length() > 300) {
+                throw ApiException.invalid("Précisez le but de la réservation en 300 caractères maximum.");
+            }
+            booking.setPurpose(purpose);
+        }
         bookings.saveAndFlush(booking);
         equipment.record(booking.getId(), request.getEquipment());
         notifications.notify(null, RoleEnum.ADMINISTRATEUR, "BOOKING_PENDING", "Demande de salle",

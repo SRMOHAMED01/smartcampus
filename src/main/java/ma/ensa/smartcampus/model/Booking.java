@@ -23,6 +23,8 @@ public class Booking {
     @Enumerated(EnumType.STRING)
     private BookingStatus status = BookingStatus.PENDING;
     private String rejectionReason;
+    @Column(length = 300)
+    private String purpose;
 
     protected Booking() {}
 

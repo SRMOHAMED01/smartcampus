@@ -23,6 +23,8 @@ public class BookingRequest {
     private java.util.Map<Integer,Integer> equipment = new java.util.LinkedHashMap<>();
     @Positive
     private int groupSize = 1;
+    @Size(max = 300)
+    private String purpose;
 
     public int room() { return room; }
     public LocalDate day() { return day; }
