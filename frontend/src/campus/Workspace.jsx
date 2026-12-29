@@ -178,7 +178,7 @@ function Portal({ user, page, navigate }) {
           />
         )}
         {page === 'grades' && (user.role === 'ETUDIANT' ? <StudentGrades /> : <Grades teacher />)}
-        {page === 'exams' && <Exams />}
+        {page === 'exams' && <Exams now={user.now} />}
         {['students', 'announcements', 'meetings'].includes(page) && (
           <Management initial={page} />
         )}

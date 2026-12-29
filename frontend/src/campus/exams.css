@@ -1,0 +1,49 @@
+.exam-plan { container-type:inline-size }
+.exam-tools, .exam-info, .exam-time strong, .exam-room, .exam-block h2 {
+  display:flex; align-items:center; gap:9px;
+}
+.exam-tools { flex-wrap:wrap; gap:12px }
+.exam-tools label { flex:1 1 240px; position:relative; min-width:0 }
+.exam-tools label svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted) }
+.exam-tools input { width:100%; padding-left:44px }
+.exam-tools select { width:auto }
+.exam-tools .export-actions { margin:0 }
+.exam-tools .export-actions button { min-height:44px }
+.exam-info { margin-top:18px; background:#e6effb; color:#174875; padding:14px 18px; font-size:.92rem; border-radius:12px; flex-wrap:wrap }
+.exam-plan svg { flex:none; width:18px; height:18px }
+.portal .exam-block h2 { margin:26px 0 12px; font-size:1.15rem }
+.exam-block h2 span, .exam-course span {
+  display:inline-block; font-size:.78rem; padding:3px 9px; border-radius:8px; background:#eaf2fc; color:#12558e; font-weight:650;
+}
+.exam-list { border:1px solid var(--line); background:white; border-radius:16px; overflow:hidden }
+.exam-item {
+  display:grid; grid-template-columns:64px minmax(0,1.45fr) minmax(180px,1fr) minmax(126px,.8fr);
+  align-items:center; gap:20px; padding:22px; overflow-wrap:anywhere;
+}
+.exam-item + .exam-item { border-top:1px solid var(--line) }
+.exam-item time {
+  background:#f1f5fa; color:#405874; text-transform:uppercase; font-weight:700;
+  font-size:.75rem; letter-spacing:.04em; border-radius:12px; padding:8px 0;
+  display:grid; text-align:center;
+}
+.exam-item time b { font-size:1.45rem; line-height:1.2 }
+.exam-item[data-next=true] { box-shadow:inset 4px 0 var(--teal) }
+.exam-item[data-next=true] time { color:white; background:var(--teal) }
+.exam-course, .exam-time { font-size:.85rem; color:var(--muted) }
+.exam-course span { margin-right:6px }
+.exam-course h3 { font-size:1.08rem; line-height:1.28; margin:6px 0 3px }
+.exam-course small { font-size:.82rem }
+.exam-time strong,.exam-room { color:var(--ink); font-size:.97rem; font-weight:650 }
+.exam-time strong { font-variant-numeric:tabular-nums; margin-bottom:4px }
+.exam-room svg,.exam-time svg { color:var(--teal) }
+@container(max-width:750px) {
+  .exam-item { grid-template-columns:56px 1fr; gap:14px; padding:18px }
+  .exam-time,.exam-room { grid-column:2 }
+  .exam-tools select { flex:1 1 170px }
+}
+@container(max-width:440px) {
+  .exam-tools .export-actions { width:100% }
+  .exam-tools .export-actions button { flex:1 }
+  .exam-time,.exam-room { grid-column:1/-1 }
+  .exam-info { display:grid; grid-template-columns:auto 1fr }
+}
