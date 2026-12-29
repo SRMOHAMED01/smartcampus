@@ -28,10 +28,10 @@ export default function StudentAbsences() {
   if (!resource.data) return <Feedback {...resource} />
   return (
     <section className="week">
-      <Exports title="Absences" headers={['Module','Date','Statut']} rows={filtered.map(r => [r.title,r.date,r.status])} />
-      <Justifications key={notice} />
-      <div className="weekbar">
-        <h2>Mes absences</h2>
+      <div className="attendance-panel">
+        <h2>Relevé de présence</h2>
+        <p>Présences · {totals['Présent'] || 0}　 Absences · {totals['Absent'] || 0}　 Justifiées · {totals['Justifié'] || 0}</p>
+        <div className="attendance-filters">
         <input type="search" aria-label="Rechercher un module" placeholder="Module"
           value={query} onChange={(event) => { setQuery(event.target.value); setPage(1) }} />
         <select aria-label="Filtrer par statut" value={status}
@@ -41,11 +41,19 @@ export default function StudentAbsences() {
           <option>Absent</option>
           <option>Justifié</option>
         </select>
+        </div>
+        <p aria-live="polite">{!entries.length
+          ? 'Aucun appel enregistré. Le CSV contient les en-têtes et le PDF indique que le relevé est vide.'
+          : !filtered.length ? 'Aucun résultat. Modifiez les filtres pour exporter des séances.'
+          : `Lignes à exporter · ${filtered.length} sur ${entries.length}`}</p>
+        <Exports title="Absences" headers={['Module','Date','Statut']}
+          emptyMessage={!entries.length ? 'Aucun appel enregistré.' : undefined}
+          rows={filtered.map(r => [r.title,r.date,r.status])} />
+        {(query || status) && <button className="text-link" onClick={() => {
+          setQuery(''); setStatus(''); setPage(1)
+        }}>Effacer les filtres</button>}
       </div>
       {notice && <p role="status">{notice}</p>}
-      <p>Présences : {totals['Présent'] || 0} · Absences : {totals['Absent'] || 0} · Justifiées : {totals['Justifié'] || 0}</p>
-      {!entries.length && <p>Aucun appel enregistré.</p>}
-      {entries.length > 0 && !filtered.length && <p>Aucun résultat ne correspond aux filtres.</p>}
       {visible.map((entry) => (
         <div className="lesson" key={`${entry.session}-${entry.date}`}>
           <div><strong>{entry.title}</strong><br />{entry.date}</div>
@@ -63,12 +71,17 @@ export default function StudentAbsences() {
           <button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Suivant</button>
         </div>
       )}
+      <div className="attendance-panel">
+        <Justifications key={notice} />
+        <p>Pour importer un justificatif, sélectionnez un fichier PDF, JPG ou PNG sur la ligne de l’absence. Seul le professeur peut importer une feuille d’appel.</p>
+      </div>
     </section>
   )
 }
 
 function JustificationForm({ session, heldOn, onSubmitted }) {
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   async function submit(event) {
     event.preventDefault()
@@ -78,11 +91,12 @@ function JustificationForm({ session, heldOn, onSubmitted }) {
     body.append('heldOn', heldOn)
     body.append('reason', form.get('reason') || '')
     body.append('file', form.get('file'))
+    setError('')
     setBusy(true)
     try {
       onSubmitted(await request('/api/v1/absences/justifications', { method: 'POST', body }))
     } catch (error) {
-      onSubmitted(error.message)
+      setError(error.message)
     } finally {
       setBusy(false)
     }
@@ -98,6 +112,7 @@ function JustificationForm({ session, heldOn, onSubmitted }) {
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required />
       </label>
       <button className="secondary" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer'}</button>
+      {error && <p role="alert">{error}</p>}
     </form>
   )
 }

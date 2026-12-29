@@ -1,4 +1,4 @@
-import Exports from './Exports'
+import Exports, { downloadCsv } from './Exports'
 import CsvImport from './CsvImport'
 import React, { useState } from 'react'
 import { ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
@@ -40,6 +40,10 @@ function Lesson({ group, role, attendance, saving, mark }) {
           <summary>
             Gérer les absences · {group.filter((row) => row.status === 'Absent').length} absence(s)
           </summary>
+          {attendance && session.student && <button className="secondary" onClick={() =>
+            downloadCsv('Appel-' + session.id + '-' + date, ['session','student','date','status'],
+              group.filter(r => r.student).map(r => [r.id, r.student, r.date, r.status || '']))
+          }>Feuille d’appel CSV · séance {session.id}</button>}
           {!started && <p>Saisie disponible au début de la séance.</p>}
           {!session.student ? (
             <p>Aucun étudiant inscrit.</p>
@@ -101,7 +105,12 @@ export default function Week({ role, now, attendance }) {
 
   return (
     <section className="week">
-      {attendance && role === 'PROFESSEUR' && <CsvImport kind="absences" refresh={week.reload} />}
+      {attendance && role === 'PROFESSEUR' && <div className="attendance-panel">
+        <h2>Importer une feuille d’appel</h2>
+        <p>Téléchargez la feuille CSV sous la séance choisie. Utilisez les numéros étudiants affichés et complétez la colonne « status » avec Présent, Absent ou Justifié. Retirez les lignes à ne pas modifier.</p>
+        <p>Importez le fichier après le début du cours, puis vérifiez l’aperçu avant de confirmer. Les exports ci-dessous servent à la consultation.</p>
+        <CsvImport kind="absences" refresh={week.reload} />
+      </div>}
       <Exports title={attendance ? 'Absences' : 'Emploi du temps'} headers={['Cours','Date','Début','Fin','Salle','Étudiant','Statut']}
         rows={sessions.flat().map(r => [r.intitule,r.date,r.debut,r.fin,r.salle,r.name,r.status])} />
       <div className="weekbar">

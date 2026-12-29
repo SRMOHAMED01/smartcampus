@@ -130,3 +130,13 @@
   .booking-week { font-size:.88rem }
   .booking-calendar > button { order:3; width:100% }
 }
+
+.attendance-panel {
+  background:white; border:1px solid var(--line); border-radius:16px;
+  padding:clamp(16px, 3vw, 26px); margin:16px 0;
+}
+.attendance-panel p { color:var(--muted); margin:10px 0 16px; line-height:1.55 }
+.attendance-panel .export-actions { margin-bottom:0 }
+.attendance-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,30%); gap:12px }
+.attendance-filters input, .attendance-filters select { width:100%; min-width:0 }
+@media(max-width:600px) { .attendance-filters { grid-template-columns:1fr } }
