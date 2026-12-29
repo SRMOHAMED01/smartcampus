@@ -65,6 +65,17 @@ with sync_playwright() as playwright:
                 page.locator('.room-range').first.click()
                 assert '09:00 – 10:30' in page.locator('dialog').inner_text()
                 page.locator('dialog').get_by_text('Non', exact=True).click()
+            if path == 'reservations':
+                status = page.get_by_label('Filtrer par statut')
+                status.select_option('CANCELLED')
+                assert not page.locator('.booking-state:not([data-state=CANCELLED])').count()
+                assert not page.locator('.booking-cancel').count()
+                status.select_option('')
+                if page.locator('.booking-cancel').count():
+                    page.locator('.booking-cancel').first.click()
+                    page.locator('dialog').get_by_text('Non', exact=True).click()
+                page.locator('.booking-tools .primary').click()
+                page.locator('.booking-calendar').wait_for()
             if path == 'etudiants':
                 menu = page.get_by_label('Rubrique', exact=True)
                 options = menu.locator('option').evaluate_all('options => options.map(o => o.value)')

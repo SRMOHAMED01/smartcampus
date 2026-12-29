@@ -4,7 +4,7 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
-  Sunrise, Sun, ArrowUpRight,
+  Sunrise, Sun, ArrowUpRight, Clock3, CircleCheck, CircleX, Hourglass, Ban, Plus,
   MapPin,
   Users,
   X,
@@ -12,6 +12,7 @@ import {
 import { bookingDay, bookingWeek, matchesRoom, matchingRooms, intervalAvailable, clockTime } from '../planning'
 import { useResource } from '../shared/useResource'
 import './room-cards.css'
+import './reservations.css'
 import Feedback from '../shared/Feedback'
 import { request } from '../shared/api'
 import { dateLabel, time } from '../shared/format'
@@ -33,10 +34,8 @@ function Confirm({ selection, close, submit }) {
         <X />
       </button>
       <span className="kicker">{bookingId ? 'Annulation' : 'Réservation'}</span>
-      <h2 id="confirm">Êtes-vous sûr ?</h2><strong>{room.name}</strong>
-      <p>
-        {room.location}{room.capacity ? " · " + room.capacity + " places" : ""}
-      </p>
+      <h2 id="confirm">{bookingId ? 'Annuler cette réservation ?' : 'Confirmer la demande ?'}</h2><strong>{room.name}</strong>
+      {room.location && <p>{room.location} · {room.capacity} places</p>}
       <p>
         {dateLabel(day, { dateStyle: 'full' })}
         <br />
@@ -50,7 +49,7 @@ function Confirm({ selection, close, submit }) {
           submit(selection)
         }}
       >
-        Oui
+        {bookingId ? 'Confirmer l’annulation' : 'Envoyer la demande'}
         <Check />
       </button>
       <button disabled={busy} onClick={close}>Non</button>
@@ -58,17 +57,78 @@ function Confirm({ selection, close, submit }) {
   )
 }
 
-function Reservations({ history, select, now }) {
+const states = {
+  PENDING: ['En attente', Hourglass],
+  APPROVED: ['Approuvée', CircleCheck],
+  REJECTED: ['Refusée', CircleX],
+  CANCELLED: ['Annulée', Ban],
+  EXPIRED: ['Expirée', Clock3],
+}
+
+function Reservations({ history, select, data, navigate }) {
+  const [filter, setFilter] = useState('')
   if (!history.data) return <Feedback {...history} />
-  return <section className="grid">
-    {!history.data.length && <p>Aucune demande de réservation.</p>}
-    {history.data.map(slot => <article key={slot.bookingId}>
-      <h3>{slot.name}</h3><p>{dateLabel(slot.day)} · {slot.start} – {slot.end}</p>
-      <strong>{({ PENDING: 'En attente', APPROVED: 'Approuvée', REJECTED: 'Rejetée', CANCELLED: 'Annulée', EXPIRED: 'Expirée' })[slot.status]}</strong>
-      {slot.reason && <p>{slot.reason}</p>}
-      {['PENDING','APPROVED'].includes(slot.status) && slot.day + 'T' + slot.start > now &&
-        <button onClick={() => select({ ...slot, room: { id: slot.room, name: slot.name } })}>Annuler</button>}
-    </article>)}
+  const rooms = new Map(data.schedule.rooms.map(room => [room.id, room]))
+  const upcoming = []
+  const archived = []
+  for (const slot of history.data) {
+    const active = ['PENDING', 'APPROVED'].includes(slot.status)
+    const future = slot.day + 'T' + slot.start.slice(0, 5) > data.now.slice(0, 16)
+    if (active && future) upcoming.push(slot)
+    else archived.push(slot)
+  }
+  upcoming.sort((a, b) => a.day.localeCompare(b.day) || a.start.localeCompare(b.start))
+  const groups = [['À venir', upcoming], ['Historique', archived]]
+    .map(([label, rows]) => [label, rows.filter(row => !filter || row.status === filter)])
+
+  return <section className="my-bookings">
+    <div className="booking-tools">
+      <select aria-label="Filtrer par statut" value={filter} onChange={event => setFilter(event.target.value)}>
+        <option value="">Tous les statuts ({history.data.length})</option>
+        {Object.entries(states).map(([key, [label]]) =>
+          <option key={key} value={key}>{label} ({history.data.filter(row => row.status === key).length})</option>)}
+      </select>
+      <button className="primary" onClick={() => navigate('rooms')}><Plus /> Réserver une salle</button>
+    </div>
+    {!history.data.length && <div className="booking-empty">
+      <CalendarCheck /><h2>Aucune réservation</h2><p>Choisissez une salle et un créneau pour envoyer votre première demande.</p>
+    </div>}
+    {filter && groups.every(([, rows]) => !rows.length) && <div className="booking-empty">
+      <p>Aucune réservation avec ce statut.</p>
+      <button className="text-link" onClick={() => setFilter('')}>Afficher toutes les réservations</button>
+    </div>}
+    {groups.map(([label, rows], index) => rows.length > 0 && <section key={label} className="booking-group">
+      <h2>{label} <span>{rows.length}</span></h2>
+      <div className="booking-list">
+        {rows.map(slot => {
+          const [status, Icon] = states[slot.status] || [slot.status, Clock3]
+          const room = rooms.get(slot.room)
+          const start = slot.start.slice(0, 5)
+          const end = slot.end.slice(0, 5)
+          return <article key={slot.bookingId} className="booking-entry">
+            <time dateTime={slot.day}>
+              <span>{dateLabel(slot.day, { month: 'short' })}</span>
+              <b>{slot.day.slice(-2)}</b>
+            </time>
+            <div className="booking-place">
+              <h3>{slot.name} <small>#{slot.bookingId}</small></h3>
+              {room && room.location !== room.name && <span><MapPin />{room.location}</span>}
+            </div>
+            <div className="booking-when">
+              <strong><Clock3 />{start} – {end}</strong>
+              <span>{dateLabel(slot.day, { dateStyle: 'full' })}</span>
+            </div>
+            <span className="booking-state" data-state={slot.status}><Icon />{status}</span>
+            {index === 0 && <button className="booking-cancel"
+              aria-label={'Annuler la réservation ' + slot.bookingId + ' · ' + slot.name}
+              onClick={() => select({ ...slot, start, end, room: room || { id: slot.room, name: slot.name } })}>
+              Annuler
+            </button>}
+            {slot.reason && <p className="booking-reason">Motif du refus · {slot.reason}</p>}
+          </article>
+        })}
+      </div>
+    </section>)}
   </section>
 }
 
@@ -243,7 +303,7 @@ export default function Rooms({ data, refresh, page, mine, navigate }) {
     setNotice(null)
   }, [page])
 
-  const history = useResource(page === 'mine' ? '/api/v1/bookings/mine' : null)
+  const history = useResource(page === 'mine' ? '/api/v1/bookings/mine' : null, { interval: 60000 })
 
   async function submit({ room, day, start, end, groupSize, equipment, bookingId }) {
     try {
@@ -277,7 +337,7 @@ export default function Rooms({ data, refresh, page, mine, navigate }) {
       )}
       <RoomSearch data={data} select={select} active={page === 'rooms'} />
       {page === 'mine' && (
-        <Reservations history={history} select={select} now={data.now} />
+        <Reservations history={history} select={select} data={data} navigate={navigate} />
       )}
       {selection && <Confirm selection={selection} close={() => select(null)} submit={submit} />}
     </>
