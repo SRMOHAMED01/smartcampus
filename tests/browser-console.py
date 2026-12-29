@@ -99,6 +99,10 @@ with sync_playwright() as playwright:
                 assert card.locator('.room-period').count() == 2
                 assert card.locator('.room-slots button').count() == 10
                 card.locator('.room-slots button:enabled').first.click()
+                send = page.get_by_text('Envoyer la demande', exact=True)
+                assert send.is_disabled()
+                page.get_by_label('But de la réservation').fill('Travail en groupe')
+                assert send.is_enabled()
                 page.locator('dialog').get_by_text('Non', exact=True).click()
                 page.get_by_label('Début', exact=True).fill('09:00')
                 page.get_by_label('Fin', exact=True).fill('10:30')
@@ -116,6 +120,18 @@ with sync_playwright() as playwright:
                     page.locator('dialog').get_by_text('Non', exact=True).click()
                 page.locator('.booking-tools .primary').click()
                 page.locator('.booking-calendar').wait_for()
+            if path == 'reservations-salles':
+                if page.locator('.admin-request').count():
+                    page.locator('.request-actions .text-link').first.click()
+                    page.locator('dialog input[type=number]').first.wait_for()
+                    page.keyboard.press('Escape')
+                page.get_by_label('Statut', exact=True).select_option('PENDING')
+                settle(page)
+                assert not page.locator('.admin-request .booking-state:not([data-state=PENDING])').count()
+            if path == 'annonces':
+                page.get_by_text('Nouvelle annonce', exact=True).click()
+                page.locator('dialog textarea').wait_for()
+                page.keyboard.press('Escape')
             if path == 'etudiants':
                 menu = page.get_by_label('Rubrique', exact=True)
                 options = menu.locator('option').evaluate_all('options => options.map(o => o.value)')
