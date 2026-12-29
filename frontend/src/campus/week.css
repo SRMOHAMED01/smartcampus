@@ -1,0 +1,32 @@
+.week-controls,.schedule-day {background:white;border:1px solid var(--line);border-radius:15px;margin-bottom:16px;overflow-wrap:anywhere}
+.week-controls {padding:clamp(12px,2vw,20px);display:grid;gap:14px;grid-template-columns:1fr auto}
+.week-controls .weekbar {grid-column:1/-1;grid-row:1;margin:0}
+.week-controls .weekbar h2 {display:flex;align-items:center;gap:10px;font-size:1.15rem}
+.week-controls .weekbar svg {color:var(--teal)}
+.week-controls .weekbar button:hover svg {color:inherit}
+.week-controls .week-filter {grid-column:1;grid-row:2;margin:0;min-width:0}
+.week-controls .export-actions {margin:0;align-items:center}
+.schedule-day h3 {padding:12px 18px;background:#edf3fa;color:#264669;font-size:.94rem;border-radius:15px 15px 0 0;display:flex;align-items:center;gap:12px}
+.schedule-day time:first-letter {text-transform:uppercase}
+.schedule-day[data-today=true] h3 {background:#10385e;color:white}
+.schedule-day h3 span {font-size:.75rem;color:#10385e;background:#d7f7ec;padding:3px 8px;border-radius:6px}
+.portal .schedule-day .lesson {margin:0;border:none;border-radius:14px;padding:17px 18px;grid-template-columns:auto minmax(0,1fr) auto auto}
+.schedule-day .lesson+.lesson {border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+.schedule-day .lesson time {display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.schedule-day .lesson time svg {color:var(--teal);width:17px}
+.schedule-day .lesson>div {padding-left:16px;border-left:3px solid #74aaf1}
+.schedule-day .lesson .location {font-size:.9rem}
+@media(max-width:1100px) {
+  .week-controls {grid-template-columns:100%}
+  .week-controls .export-actions {grid-row:3}
+}
+@media(max-width:820px) {
+  .portal .schedule-day .lesson {grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px}
+  .schedule-day .lesson>div {grid-column:1/-1;grid-row:1;padding-left:10px}
+  .schedule-day .lesson .mark {grid-column:1/-1;justify-self:start}
+  .schedule-day .lesson time {font-size:.82rem}
+  .week-controls .weekbar h2 {font-size:1rem}
+  .week-controls .weekbar button svg {display:none}
+  .week-controls .week-filter label {flex-basis:100%}
+  .week-controls .week-filter select {width:100%}
+}

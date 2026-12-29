@@ -1,7 +1,8 @@
+import './week.css'
 import Exports, { downloadCsv } from './Exports'
 import CsvImport from './CsvImport'
 import React, { useState } from 'react'
-import { ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
+import { Clock3, CalendarDays, ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
 import { request } from '../shared/api'
 import { useResource } from '../shared/useResource'
 import Feedback from '../shared/Feedback'
@@ -14,11 +15,7 @@ function Lesson({ group, role, attendance, saving, mark }) {
     session
   return (
     <div className="lesson">
-      <div>
-        <strong>{dateLabel(date, { weekday: 'long', day: 'numeric', month: 'short' })}</strong>
-        <br />
-        {debut} – {fin}
-      </div>
+      <time dateTime={date + 'T' + debut}><Clock3 />{debut.slice(0,5)} – {fin.slice(0,5)}</time>
       <div>
         <strong>
           {intitule} <span className="type">{type_seance}</span>
@@ -79,8 +76,16 @@ export default function Week({ role, now, attendance }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const week = useResource('/api/v1/week/' + offset, { refreshKey: now })
-  const rows = week.data || []
+  const rows = [...(week.data || [])].sort((a,b) =>
+    (a.date + a.debut).localeCompare(b.date + b.debut))
   const sessions = groupSessions(rows, day, query)
+
+  const days = new Map()
+  for (const group of sessions) {
+    const date = group[0].date
+    if (!days.has(date)) days.set(date, [])
+    days.get(date).push(group)
+  }
 
   function move(next) {
     setError('')
@@ -111,10 +116,11 @@ export default function Week({ role, now, attendance }) {
         <p>Importez le fichier après le début du cours, puis vérifiez l’aperçu avant de confirmer. Les exports ci-dessous servent à la consultation.</p>
         <CsvImport kind="absences" refresh={week.reload} />
       </div>}
+      <div className="week-controls">
       <Exports title={attendance ? 'Absences' : 'Emploi du temps'} headers={['Cours','Date','Début','Fin','Salle','Étudiant','Statut']}
         rows={sessions.flat().map(r => [r.intitule,r.date,r.debut,r.fin,r.salle,r.name,r.status])} />
       <div className="weekbar">
-        <h2>Semaine du {dateLabel(weekStart(now, offset))}</h2>
+        <h2><CalendarDays /> Semaine du {dateLabel(weekStart(now, offset))}</h2>
         <button disabled={saving || offset <= -52} onClick={() => move(offset - 1)}>
           <ChevronLeft /> Précédente
         </button>
@@ -149,6 +155,7 @@ export default function Week({ role, now, attendance }) {
           ))}
         </select>
       </div>
+      </div>
       {!week.data ? (
         <Feedback {...week} />
       ) : !rows.length ? (
@@ -157,7 +164,12 @@ export default function Week({ role, now, attendance }) {
         !sessions.length && <p className="feedback">Aucune séance ne correspond à ces filtres.</p>
       )}
       {error && <p role="alert">{error}</p>}
-      {sessions.map((group) => (
+      {[...days].map(([date, groups]) => (
+        <section className="schedule-day" key={date} data-today={date === now.slice(0,10)}>
+          <h3><time dateTime={date}>{dateLabel(date,{weekday:'long',day:'numeric',month:'long'})}</time>
+            {date === now.slice(0,10) && <span>Aujourd’hui</span>}
+          </h3>
+          {groups.map((group) => (
         <Lesson
           key={group[0].id}
           group={group}
@@ -166,6 +178,8 @@ export default function Week({ role, now, attendance }) {
           saving={saving}
           mark={mark}
         />
+          ))}
+        </section>
       ))}
     </section>
   )
