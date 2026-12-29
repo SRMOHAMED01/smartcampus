@@ -48,11 +48,36 @@ with sync_playwright() as playwright:
         page.goto(origin + blocked)
         settle(page)
         assert page.url == origin + '/campus', page.url
+        page.locator('.desk-stats').wait_for()
+        if account == 'admin':
+            queue = page.get_by_label('Filtrer les demandes')
+            for option in ['attendance', 'roomBookings', '']:
+                queue.select_option(option)
+                assert queue.input_value() == option
+        links = {'admin': ['annonces', 'reunions', 'examens'],
+                 'prof.ahmed': ['absences', 'supports', 'salles']}
+        for i, destination in enumerate(links.get(account, [])):
+            page.locator('.desk-actions button').nth(i).click()
+            page.wait_for_url('**/' + destination)
+            page.go_back()
+            page.wait_for_url('**/campus')
         for path in paths.split():
             page.goto(origin + '/' + path + '/')
             settle(page)
             page.locator('.notification-bell').wait_for()
             assert page.url == origin + '/' + path, page.url
+            if path == 'emploi-du-temps':
+                dates = page.locator('.lesson time').evaluate_all('els => els.map(el => el.dateTime)')
+                assert dates == sorted(dates)
+                if dates:
+                    for ext in ['CSV', 'PDF']:
+                        with page.expect_download() as download:
+                            page.get_by_text('Exporter en ' + ext).click()
+                        assert download.value.suggested_filename.lower().endswith('.' + ext.lower())
+                    page.get_by_label('Filtrer les séances').fill('introuvable-zz999')
+                    assert not page.locator('.lesson').count()
+                    page.get_by_label('Filtrer les séances').fill('')
+                    assert page.locator('.lesson').count() == len(dates)
             if path == 'profil':
                 page.locator('.profile-security button').click()
                 page.locator('dialog input[name=currentPassword]').wait_for()
@@ -65,7 +90,11 @@ with sync_playwright() as playwright:
                 page.get_by_text('Tout afficher', exact=True).click()
                 assert page.locator('.exam-item').count() == total
             if path == 'salles':
+                selected = page.get_by_label('Choisir une date')
+                before = selected.input_value()
                 page.get_by_label('Semaine suivante').click()
+                assert selected.input_value() > before
+                assert page.locator('.booking-days [aria-pressed=true]').count() == 1
                 card = page.locator('.room-card').first
                 assert card.locator('.room-period').count() == 2
                 assert card.locator('.room-slots button').count() == 10
