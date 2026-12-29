@@ -1,0 +1,37 @@
+.lesson-focus {
+  border-radius:14px; color:white; padding:clamp(16px,2vw,25px);
+  background:linear-gradient(100deg,#082f58 15%,#093c6ee8 52%,#07355766),url('/jardin.jpg') center 48%/cover;
+  margin-bottom:12px; overflow-wrap:anywhere;
+}
+.lesson-focus>div,.lesson-meta span {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.lesson-focus>div {font-size:.85rem;font-weight:600}
+.lesson-focus b {background:#cefaea;color:#075744;padding:4px 10px;border-radius:6px;font-size:.76rem}
+.lesson-focus h3 {font-size:clamp(1.3rem,2vw,1.7rem);margin-top:16px;color:white}
+.desk .lesson-focus p {color:#e5f2ff;margin:3px 0 18px}
+.lesson-focus .lesson-meta {gap:12px 22px;font-size:.95rem}
+.lesson-meta svg {width:17px}
+.desk .diary:first-child {background:#e5f0ff;color:#103963;border:1px solid #cddff5}
+.desk .diary:first-child :is(p,small) {color:#385577}
+.desk .diary:first-child>div {border-color:#c3daef}
+.notice-count {margin-left:auto;background:var(--mint);color:var(--teal);font-size:.8rem;padding:3px 10px;border-radius:8px}
+.desk-notice {border-top:1px solid var(--line);padding:14px 0}
+.desk-notice:last-child {padding-bottom:0}
+.desk-notice summary {display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;font-size:.96rem;font-weight:700}
+.desk-notice summary:hover {color:var(--teal)}
+.desk-notice summary:after {content:"";width:7px;height:7px;flex:none;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px}
+.desk-notice[open] summary:after {transform:rotate(225deg)}
+.desk-notice small {display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.desk-notice[open] p {margin-top:10px;white-space:pre-line}
+@media(min-width:800px) {
+  .desk .desk-stats button {padding:16px;gap:12px}
+  .desk .desk-stats span {display:flex;align-items:center;gap:12px}
+  .desk .desk-stats strong {order:-1;margin:0;font-size:1.65rem}
+}
+
+.portal .desk .desk-actions {display:grid;margin:0;border:0;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:1px;background:#325576;border-radius:14px;overflow:hidden}
+.desk-actions button {display:flex;align-items:center;gap:12px;padding:16px 18px;background:#10385e;color:white;font-size:.87rem;text-align:left}
+.desk-actions button:hover,.desk-actions button:focus-visible {background:#075ba2;outline-offset:-4px}
+.desk-actions svg:last-child {margin-left:auto;color:#bcdefe}
+.review-queue select {width:auto;max-width:100%;font-size:.84rem}
+.review-queue .course-link b {display:flex;padding:10px}
+.review-queue .course-link b svg {color:var(--teal)}
