@@ -102,8 +102,6 @@
   .desk-heading .text-link {font-size:.8rem}
 }
 
-.account-page {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px}
-.account-page .avatar {width:62px;height:62px;font-size:1.25rem;margin-bottom:18px}
 .portal .filters {background:white;border:1px solid var(--line);border-radius:12px;padding:18px}
 .portal .filters h2 {flex-basis:100%}
 .portal .filters .room-search {flex-basis:210px}

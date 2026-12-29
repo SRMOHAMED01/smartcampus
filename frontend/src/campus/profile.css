@@ -1,0 +1,42 @@
+.profile-layout {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));
+  max-width:1100px; gap:22px; align-items:start;
+}
+.identity-card,.profile-security {
+  border:1px solid var(--line); border-radius:18px; background:white; overflow:hidden;
+  box-shadow:0 4px 16px #102d5107; overflow-wrap:anywhere;
+}
+.identity-cover {
+  display:flex; gap:18px; align-items:center; padding:32px 24px; min-height:154px;
+  color:white; background:linear-gradient(95deg,#082e56 0%,#063664eb 43%,#09376965),url('/jardin.jpg') center 56%/cover;
+}
+.identity-cover div > span { font-size:.75rem; font-weight:650; text-transform:uppercase; letter-spacing:.1em }
+.portal .identity-cover h2 { color:white; font-size:1.55rem; margin:5px 0 0; line-height:1.2 }
+.identity-initials {
+  display:grid; place-items:center; background:white; color:var(--deep); flex:none; font-size:1.45rem;
+  font-weight:750; width:72px; height:72px; border-radius:50%; box-shadow:0 0 0 5px #ffffff32;
+}
+.identity-card dl { padding:6px 24px; margin:0 }
+.identity-card dl div { display:flex; justify-content:space-between; gap:15px; padding:17px 0; font-size:.92rem }
+.identity-card dl div + div { border-top:1px solid var(--line) }
+.identity-card dt,.security-heading { display:flex; align-items:center; gap:10px }
+.identity-card dt { color:var(--muted) }
+.identity-card dt svg { color:var(--teal); width:17px; height:17px }
+.identity-card dd { margin:0; font-weight:650; text-align:right }
+.profile-security { padding:26px }
+.security-heading svg { color:#086748; background:#e3f6ed; width:46px; height:46px; padding:10px; border-radius:14px; flex:none }
+.portal .security-heading h2 { font-size:1.23rem; margin:0 }
+.profile-security p { margin:16px 0 20px; font-size:.94rem; line-height:1.6; color:var(--muted) }
+.profile-security button { justify-content:center; white-space:normal }
+.profile-help { margin-top:26px; border-top:1px solid var(--line); padding-top:20px; font-size:.9rem }
+.profile-help p { margin:6px 0 }
+.profile-help a { color:var(--teal); font-weight:650 }
+@media(max-width:520px) {
+  .identity-cover { padding:22px 16px; gap:14px; min-height:125px }
+  .identity-initials { width:54px; height:54px; font-size:1.1rem }
+  .portal .identity-cover h2 { font-size:1.25rem }
+  .identity-card dl { padding:4px 16px }
+  .identity-card dl div { font-size:.85rem; gap:10px }
+  .profile-security { padding:18px }
+  .profile-security button { width:100% }
+}
