@@ -4,12 +4,14 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
+  Sunrise, Sun, ArrowUpRight,
   MapPin,
   Users,
   X,
 } from 'lucide-react'
 import { bookingDay, bookingWeek, matchesRoom, matchingRooms, intervalAvailable, clockTime } from '../planning'
 import { useResource } from '../shared/useResource'
+import './room-cards.css'
 import Feedback from '../shared/Feedback'
 import { request } from '../shared/api'
 import { dateLabel, time } from '../shared/format'
@@ -68,6 +70,61 @@ function Reservations({ history, select, now }) {
         <button onClick={() => select({ ...slot, room: { id: slot.room, name: slot.name } })}>Annuler</button>}
     </article>)}
   </section>
+}
+
+function RoomCard({ room, hours, types, open, close, start, end, reserve }) {
+  const equipment = types.filter(type => room.quantities?.[type.id])
+  const periods = [[open, 13, 'Matin', Sunrise], [13, close, 'Après-midi', Sun]]
+  const tone = room.name.startsWith('Amphi') ? 'hall' : room.name === 'Bibliothèque' ? 'library'
+    : room.name.startsWith('Info') ? 'lab' : room.name[0]
+  return (
+    <article className="room-card" data-tone={tone}>
+      <div className="room-sign">
+        <div>
+          <h3>{room.name}</h3>
+          {room.location !== room.name && <span><MapPin />{room.location}</span>}
+        </div>
+        <svg className="room-sketch" aria-hidden="true" viewBox="0 0 120 88" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M6 58 51 35l63 31-46 21Z" fill="currentColor" fillOpacity=".09" />
+          <path d="M6 58V21L51 1l63 29v36M51 1v34M6 58l45-23 63 31" />
+          <path d="M13 26 44 12v17L13 44Z" fill="currentColor" fillOpacity=".18" />
+          {[0, 1, 2].map(i => <path key={i} d="M0 0l11 5v18L0 18Z" transform={'translate(' + (61+i*16) + ' ' + (13+i*7.5) + ')'} />)}
+          {[0, 1, 2, 3].map(i => <g key={i} transform={'translate(' + (21+i%2*23+Math.floor(i/2)*23) + ' ' + (48-i%2*11+Math.floor(i/2)*12) + ')'}>
+            <path d="M0 0l15-7 12 6-15 7Z" fill="white" />
+            <path d="M0 0v8m12-2v8M27-1v8" />
+          </g>)}
+        </svg>
+      </div>
+      <div className="room-body">
+        <div className="room-facts">
+          <span><Users />{room.capacity} places</span>
+          {equipment.map(t => <span key={t.id}>{t.name} × {room.quantities[t.id]}</span>)}
+        </div>
+        {start ? <button className="room-range" onClick={() => reserve(start)}>
+          Réserver de {start} à {end} <ArrowUpRight />
+        </button> : <>
+          <div className="room-count">
+            <strong>{hours.length} créneau{hours.length > 1 ? 'x' : ''} disponible{hours.length > 1 ? 's' : ''}</strong>
+            <span>1 h par créneau</span>
+          </div>
+          {periods.map(([from, to, label, Icon]) => (
+            <div className="room-period" key={label}>
+              <span><Icon />{label}</span>
+              <div className="room-slots">
+                {Array.from({ length: to - from }, (_, i) => from + i).map(hour => {
+                  const free = hours.includes(hour)
+                  return <button key={hour} disabled={!free}
+                    aria-label={room.name + ' à ' + time(hour) + (free ? '' : ', indisponible')}
+                    title={free ? time(hour) + ' – ' + time(hour + 1) : 'Indisponible'}
+                    onClick={() => reserve(hour)}>{time(hour)}</button>
+                })}
+              </div>
+            </div>
+          ))}
+        </>}
+      </div>
+    </article>
+  )
 }
 
 function RoomSearch({ data, select, active }) {
@@ -162,36 +219,15 @@ function RoomSearch({ data, select, active }) {
           </button>
         </div>
       )}
-      <section className="grid">
+      <section className="room-catalog" aria-label="Salles disponibles">
         {visible.map(({ room, hours }) => (
-          <article className="room-card" key={room.id}>
-            <div className="title">
-
-              <div>
-                <h3>{room.name}</h3>
-                <small>
-                  <MapPin />
-                  {room.location}
-                </small>
-              </div>
-            </div>
-            <p className="details">
-              <Users />
-              {room.capacity} places {Object.keys(room.quantities || {}).length > 0 && ' · '}{types.data.filter(type => room.quantities?.[type.id]).map(type => type.name + ' × ' + room.quantities[type.id]).join(', ')}
-            </p>
-            <div className="hours">
-              {hours.map((hour) => (
-                <button
-                  key={hour}
-                  aria-label={room.name + ' à ' + (start || time(hour))}
-                  onClick={() => select({ room, day, hour, start: start || clockTime(hour), end: end || clockTime(hour+1), groupSize: capacity, equipment: Object.fromEntries(Object.entries(needs).filter(([,n]) => n > 0)) })}
-                >
-                  {start || time(hour)}
-                </button>
-              ))}
-            </div>
-            {!hours.length && <small>Aucun créneau disponible pour vous.</small>}
-          </article>
+          <RoomCard key={room.id} room={room} hours={hours} types={types.data}
+            open={data.open} close={data.close} start={start} end={end}
+            reserve={hour => select({
+              room, day, hour, start: start || clockTime(hour), end: end || clockTime(hour + 1),
+              groupSize: capacity,
+              equipment: Object.fromEntries(Object.entries(needs).filter(([, n]) => n > 0)),
+            })} />
         ))}
       </section>
     </>

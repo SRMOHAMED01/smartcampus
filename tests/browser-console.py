@@ -53,6 +53,18 @@ with sync_playwright() as playwright:
             settle(page)
             page.locator('.notification-bell').wait_for()
             assert page.url == origin + '/' + path, page.url
+            if path == 'salles':
+                page.get_by_label('Semaine suivante').click()
+                card = page.locator('.room-card').first
+                assert card.locator('.room-period').count() == 2
+                assert card.locator('.room-slots button').count() == 10
+                card.locator('.room-slots button:enabled').first.click()
+                page.locator('dialog').get_by_text('Non', exact=True).click()
+                page.get_by_label('Début', exact=True).fill('09:00')
+                page.get_by_label('Fin', exact=True).fill('10:30')
+                page.locator('.room-range').first.click()
+                assert '09:00 – 10:30' in page.locator('dialog').inner_text()
+                page.locator('dialog').get_by_text('Non', exact=True).click()
             if path == 'etudiants':
                 menu = page.get_by_label('Rubrique', exact=True)
                 options = menu.locator('option').evaluate_all('options => options.map(o => o.value)')
