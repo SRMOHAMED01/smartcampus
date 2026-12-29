@@ -53,6 +53,17 @@ with sync_playwright() as playwright:
             settle(page)
             page.locator('.notification-bell').wait_for()
             assert page.url == origin + '/' + path, page.url
+            if path == 'profil':
+                page.locator('.profile-security button').click()
+                page.locator('dialog input[name=currentPassword]').wait_for()
+                page.keyboard.press('Escape')
+                page.locator('dialog').wait_for(state='hidden')
+            if path == 'examens' and page.locator('.exam-item').count():
+                total = page.locator('.exam-item').count()
+                page.locator('.exam-tools input').fill('introuvable-zz999')
+                assert page.locator('.exam-item').count() == 0
+                page.get_by_text('Tout afficher', exact=True).click()
+                assert page.locator('.exam-item').count() == total
             if path == 'salles':
                 page.get_by_label('Semaine suivante').click()
                 card = page.locator('.room-card').first
