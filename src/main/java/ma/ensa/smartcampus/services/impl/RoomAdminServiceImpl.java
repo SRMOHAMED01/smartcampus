@@ -113,7 +113,7 @@ public class RoomAdminServiceImpl implements RoomAdminService {
     }
 
     private boolean hasConflict(Room room, Booking booking) {
-        if (bookings.approvedConflicts(room.getId(), booking.getUserId(), booking.getDay(),
+        if (bookings.approvedConflicts(room.getId(), booking.getDay(),
                 booking.getStartTime(), booking.getEndTime()) > 0) return true;
         if (bookings.timetableConflicts(room.getId(), frenchDay(booking.getDay()),
                 booking.getStartTime(), booking.getEndTime()) > 0) return true;

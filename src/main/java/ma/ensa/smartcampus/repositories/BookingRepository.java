@@ -15,20 +15,13 @@ public interface BookingRepository extends JpaRepository<Booking, Integer> {
 
     @Query(value = """
             select count(*) from room_bookings b
-            where (b.room_id = :roomId or b.user_id = :userId)
+            where b.room_id = :roomId
               and b.day = :day
               and b.status = 'APPROVED'
               and :start < b.end_time
               and b.start_time < :end
             """, nativeQuery = true)
-    long approvedConflicts(int roomId, int userId, LocalDate day, LocalTime start, LocalTime end);
-
-    @Query(value = """
-            select count(*) from room_bookings
-            where user_id = :userId and day = :day and status = 'PENDING'
-              and :start < end_time and start_time < :end
-            """, nativeQuery = true)
-    long pendingUserConflicts(int userId, LocalDate day, LocalTime start, LocalTime end);
+    long approvedConflicts(int roomId, LocalDate day, LocalTime start, LocalTime end);
 
     @Query(value = """
             select count(*) from emploi_du_temps t

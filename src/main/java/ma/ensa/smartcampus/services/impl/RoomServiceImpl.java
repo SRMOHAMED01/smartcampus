@@ -74,8 +74,7 @@ public class RoomServiceImpl implements RoomService {
         var start = request.start();
         var end = request.end();
         if (!room.isBookable() || request.getGroupSize() > room.getCapacity()
-                || bookings.approvedConflicts(room.getId(), userId, request.day(), start, end) > 0
-                || bookings.pendingUserConflicts(userId, request.day(), start, end) > 0
+                || bookings.approvedConflicts(room.getId(), request.day(), start, end) > 0
                 || bookings.timetableConflicts(room.getId(), RoomAdminServiceImpl.frenchDay(request.day()), start, end) > 0
                 || bookings.examConflicts(room.getId(), request.day(), start, end) > 0) {
             throw new ApiException(HttpStatus.CONFLICT, "Salle indisponible pour cette demande.");
