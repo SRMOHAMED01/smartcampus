@@ -78,6 +78,15 @@ const missing = await reserve(student, 999999, day, 10)
 assert.equal(missing.status, 404)
 assert.equal((await missing.json()).status, 404)
 assert.equal((await reserve(student, 1, day, 18)).status, 400)
+const crossRoomAttempts = await Promise.all([
+  reserve(student, 1, day, 10),
+  reserve(professor, 2, day, 10),
+])
+assert.deepEqual(crossRoomAttempts.map(r => r.status), [201, 201])
+const crossRoomIds = await Promise.all([student, professor].map(async (cookie, index) =>
+  (await list(cookie)).schedule.slots.find(s => s.room === index + 1 && s.day === day && s.hour === 10 && s.status === 'PENDING').bookingId))
+assert.deepEqual(await Promise.all(crossRoomIds.map((id, index) =>
+  cancel([student, professor][index], id).then(r => r.status))), [200, 200])
 const attempts = await Promise.all(
   [student, professor].map((cookie) => reserve(cookie, 1, day, 10)),
 )
@@ -101,7 +110,10 @@ assert.equal(
   (await list(other)).schedule.slots.some((s) => s.bookingId === id),
   false,
 )
-assert.equal((await reserve(owner, 2, day, 10)).status, 409)
+assert.equal((await reserve(owner, 2, day, 10)).status, 201)
+const otherRoomBooking = (await myBookings(owner)).find(row => row.room === 2 && row.day === day && row.start.slice(0, 5) === '10:00' && row.status === 'PENDING')
+assert.ok(otherRoomBooking)
+assert.equal((await cancel(owner, otherRoomBooking.bookingId)).status, 200)
 assert.equal((await cancel(other, id)).status, 404)
 assert.equal((await cancel(owner, id)).status, 200)
 const history = await (await request('/api/v1/bookings/mine', {headers: {cookie: owner}})).json()
