@@ -37,7 +37,7 @@ test('dates use campus time across year boundaries', () => {
   assert.deepEqual(calendar('2026-12-31T23:58', 2), ['2026-12-31', '2027-01-01'])
 })
 
-test('exclude past, started, occupied and personally conflicting slots', () => {
+test('exclude past, started and occupied slots only for the selected room', () => {
   const day = '2026-12-10'
   const schedule = {
     slots: [
@@ -46,10 +46,10 @@ test('exclude past, started, occupied and personally conflicting slots', () => {
       { day, hour: 12, room: 2 },
     ],
   }
-  assert.deepEqual(available({ now: day + 'T09:00', open: 8, close: 13, schedule }, day, 1), [12])
+  assert.deepEqual(available({ now: day + 'T09:00', open: 8, close: 13, schedule }, day, 1), [11, 12])
 })
 
-test('room filters combine equipment, capacity and free start times', () => {
+test('room filters combine equipment, capacity and room-specific free start times', () => {
   const day = '2026-12-11'
   const rooms = [
     { id: 1, capacity: 4, equipment: 'Écran' },
@@ -64,9 +64,9 @@ test('room filters combine equipment, capacity and free start times', () => {
   const data = { now: day + 'T08:20', open: 8, close: 12, schedule: { rooms, slots } }
   const filters = { capacity: 6, equipment: 'Écran', hour: '9' }
   assert.deepEqual(matchingRooms(data, day, filters), [{ room: rooms[1], hours: [9] }])
-  assert.deepEqual(matchingRooms(data, day, { ...filters, hour: '10' }), [])
+  assert.deepEqual(matchingRooms(data, day, { ...filters, hour: '10' }), [{ room: rooms[1], hours: [10] }])
   assert.deepEqual(matchingRooms(data, day, { ...filters, hour: '' }), [
-    { room: rooms[1], hours: [9, 11] },
+    { room: rooms[1], hours: [9, 10, 11] },
   ])
   assert.deepEqual(upcomingBookings(data), [slots[1]])
 })

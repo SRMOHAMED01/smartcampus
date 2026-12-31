@@ -42,7 +42,7 @@ export function clockTime(hour) {
 export function intervalAvailable(data,day,room,start,end) {
   if (!bookingDay(day) || !start || !end || start < clockTime(data.open) || end > clockTime(data.close)
       || start >= end || day + 'T' + start <= data.now.slice(0,16)) return false
-  return !data.schedule.slots.some(slot => slot.day === day && (slot.room === room || slot.bookingId)
+  return !data.schedule.slots.some(slot => slot.day === day && slot.room === room
     && (!slot.status || ['PENDING','APPROVED'].includes(slot.status))
     && start < (slot.end || clockTime(slot.hour+1)).slice(0,5) && (slot.start || clockTime(slot.hour)).slice(0,5) < end)
 }
